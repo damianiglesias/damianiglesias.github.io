@@ -239,7 +239,7 @@ export function TextReveal() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'end 0.5'] })
   const words = t('reveal').split(' ')
   return (
-    <section className="py-12 md:py-16">
+    <section className="py-24 md:py-40">
       <div className="mx-auto max-w-[1080px] px-6">
         <p ref={ref} className="max-w-[900px] font-display text-[clamp(30px,5.2vw,64px)] font-bold leading-[1.1] tracking-[-.02em]">
           {words.map((w, i) => <Word key={i + w} w={w} p={scrollYProgress} a={i / words.length} b={(i + 1) / words.length} />)}

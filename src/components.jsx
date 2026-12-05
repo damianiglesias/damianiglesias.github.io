@@ -31,7 +31,7 @@ const I = ({ children }) => (
 const MailIcon = () => <I><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></I>
 
 const Section = ({ id, children }) => (
-  <section id={id} className="py-14 md:py-20"><div className="mx-auto max-w-[1080px] px-6">{children}</div></section>
+  <section id={id} className="py-20 md:py-[110px]"><div className="mx-auto max-w-[1080px] px-6">{children}</div></section>
 )
 const H2 = ({ children }) => (
   <h2 className="mb-3.5 font-display text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] tracking-[-.02em]">{children}</h2>
@@ -221,10 +221,10 @@ export function WindowFrame({ id, title, big, max: maxDeg = 6, area, className =
         onPointerLeave={() => { px.set(0); py.set(0) }}
         style={{ rotateX, rotateY, transformPerspective: 900, zIndex: z, position: 'relative' }}
         className="gborder group flex h-full flex-col rounded-[22px]">
-        <div className="tbar flex touch-none select-none items-center gap-2 px-4 pb-3 pt-3.5" style={{ cursor: 'grab' }}
+        <div className="tbar flex touch-none select-none items-center gap-2 px-3.5 pb-2.5 pt-3" style={{ cursor: 'grab' }}
           onPointerDown={(e) => { setZ(++zTop); dc.start(e) }}>
-          <span className="flex gap-2" aria-hidden="true"><i className="size-3 rounded-full bg-[#ff5f57]" /><i className="size-3 rounded-full bg-[#febc2e]" /><i className="size-3 rounded-full bg-[#28c840]" /></span>
-          <span className="flex-1 pr-[52px] text-center text-[length:calc(13px*var(--fs,1))] text-muted">{title}</span>
+          <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full bg-[#ff5f57]" /><i className="size-2.5 rounded-full bg-[#febc2e]" /><i className="size-2.5 rounded-full bg-[#28c840]" /></span>
+          <span className="flex-1 pr-[46px] text-center text-[length:calc(12px*var(--fs,1))] text-muted">{title}</span>
         </div>
         <div className={`flex flex-1 flex-col ${bodyClass}`}>{typeof children === 'function' ? children({ l1, l2, l3 }) : children}</div>
       </motion.article>
@@ -235,18 +235,18 @@ export function WindowFrame({ id, title, big, max: maxDeg = 6, area, className =
 function WindowCard({ p, area }) {
   const t = useT()
   return (
-    <WindowFrame id={p.id} title={p.title} big={p.big} max={p.big ? 3 : 6} area={area} bodyClass={p.big ? 'p-8 pt-6 md:p-11 md:pt-8' : 'p-8 pt-6'}>
+    <WindowFrame id={p.id} title={p.title} big={p.big} max={p.big ? 3 : 6} area={area} bodyClass={p.big ? 'p-6 pt-4 md:p-8 md:pt-5' : 'p-6 pt-4'}>
       {({ l1, l2, l3 }) => (
         <>
           <motion.div style={l1}>
-            <div className="mb-2.5 text-[length:calc(15px*var(--fs,1))] font-medium text-muted">{t(p.kind)}</div>
-            <h3 className={`mb-3 font-display font-bold leading-[1.1] ${p.big ? 'text-[clamp(34px,5vw,60px)]' : 'text-[clamp(26px,3.4vw,40px)]'}`}>{p.title}</h3>
+            <div className="mb-2 text-[length:calc(13px*var(--fs,1))] font-medium text-muted">{t(p.kind)}</div>
+            <h3 className={`mb-2 font-display font-bold leading-[1.1] ${p.big ? 'text-[clamp(26px,3.8vw,44px)]' : 'text-[clamp(20px,2.6vw,30px)]'}`}>{p.title}</h3>
           </motion.div>
-          <motion.p style={l2} className="max-w-[56ch] text-muted">{t(p.text)}</motion.p>
-          <motion.ul style={l3} className="my-[22px] flex flex-wrap gap-2">
-            {p.tags.map((g) => <li key={g} className="tag rounded-full px-3 py-1 text-sm text-muted transition-colors duration-300 group-hover:text-ink">{g}</li>)}
+          <motion.p style={l2} className="max-w-[56ch] text-[length:calc(14px*var(--fs,1))] text-muted">{t(p.text)}</motion.p>
+          <motion.ul style={l3} className="my-4 flex flex-wrap gap-1.5">
+            {p.tags.map((g) => <li key={g} className="tag rounded-full px-2.5 py-0.5 text-[length:calc(12px*var(--fs,1))] text-muted transition-colors duration-300 group-hover:text-ink">{g}</li>)}
           </motion.ul>
-          <motion.div style={l3} className="mt-auto flex flex-wrap gap-5 pt-1.5 font-medium">
+          <motion.div style={l3} className="mt-auto flex flex-wrap gap-4 pt-1 text-[length:calc(14px*var(--fs,1))] font-medium">
             {p.links.map(([l, h]) => (
               <a key={l} href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${t(l)}: ${p.title}`} className="uline group/link inline-flex items-center gap-1 transition-colors">
                 {t(l)}<span aria-hidden="true" className="-ml-3 w-3 opacity-0 transition-all duration-200 group-hover/link:ml-0 group-focus-visible/link:ml-0 group-hover/link:opacity-100 group-focus-visible/link:opacity-100">↗</span>
@@ -275,7 +275,7 @@ export function Work() {
     <Section id="work">
       <div ref={area}>
         <H2>{t('work_h')}</H2>
-        <p className="mb-8 max-w-[520px] text-muted">{t('work_p')}</p>
+        <p className="mb-12 max-w-[520px] text-muted">{t('work_p')}</p>
         {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
         <div className="grid grid-cols-6 gap-[18px]">{projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}</div>
       </div>
@@ -325,30 +325,30 @@ export function Stack() {
   return (
     <Section id="stack">
       <H2>{t('stack_h')}</H2>
-      <p className="mb-8 max-w-[520px] text-muted">{t('stack_p')}</p>
+      <p className="mb-12 max-w-[520px] text-muted">{t('stack_p')}</p>
       <StaticWindow title="Finder" className="w-full">
-        <div className="flex min-h-[340px] flex-col md:flex-row">
-          <nav aria-label={t('nav_stack')} className="sidebar flex shrink-0 gap-1 overflow-x-auto p-3 md:w-[250px] md:flex-col md:overflow-visible">
+        <div className="flex min-h-[270px] flex-col md:flex-row">
+          <nav aria-label={t('nav_stack')} className="sidebar flex shrink-0 gap-1 overflow-x-auto p-2.5 md:w-[200px] md:flex-col md:overflow-visible">
             {cats.map(([k, ic], i) => (
               <button key={k} type="button" aria-current={cat === i} onClick={() => { setCat(i); setSel(null) }}
-                className={`flex shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[length:calc(14px*var(--fs,1))] transition-colors md:w-full ${cat === i ? 'bg-ink/10 text-ink' : 'text-muted hover:text-ink'}`}>
-                <Ic d={ICON[ic]} className="size-4 shrink-0" /><span className="min-w-0 whitespace-nowrap md:whitespace-normal md:leading-tight">{t(k)}</span>
+                className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[length:calc(13px*var(--fs,1))] transition-colors md:w-full ${cat === i ? 'bg-ink/10 text-ink' : 'text-muted hover:text-ink'}`}>
+                <Ic d={ICON[ic]} className="size-3.5 shrink-0" /><span className="min-w-0 whitespace-nowrap md:whitespace-normal md:leading-tight">{t(k)}</span>
               </button>
             ))}
           </nav>
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
-              <h3 className="font-display text-[length:calc(17px*var(--fs,1))] font-bold">{t(ck[0])}</h3>
+            <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-3">
+              <h3 className="font-display text-[length:calc(15px*var(--fs,1))] font-bold">{t(ck[0])}</h3>
               <div className="flex gap-1" role="group">{viewBtn('icons', 'grid', t('view_icons'))}{viewBtn('list', 'list', t('view_list'))}</div>
             </div>
-            <div key={`${cat}${view}`} className="flex-1 p-5">
+            <div key={`${cat}${view}`} className="flex-1 p-4">
               {view === 'icons' ? (
-                <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 md:grid-cols-5">
+                <ul className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-5">
                   {items.map((it) => (
                     <li key={it} className="flex justify-center">
-                      <button type="button" {...itemProps(it)} className={`flex w-full max-w-[110px] cursor-pointer flex-col items-center gap-2 rounded-xl p-2 transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
-                        <span className="dtile flex size-16 items-center justify-center rounded-[24%] font-display text-[length:calc(22px*var(--fs,1))] font-bold">{abbr(it)}</span>
-                        <span className="text-center text-[length:calc(13px*var(--fs,1))] leading-tight">{it}</span>
+                      <button type="button" {...itemProps(it)} className={`flex w-full max-w-[90px] cursor-pointer flex-col items-center gap-1.5 rounded-xl p-1.5 transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
+                        <span className="dtile flex size-12 items-center justify-center rounded-[24%] font-display text-[length:calc(17px*var(--fs,1))] font-bold">{abbr(it)}</span>
+                        <span className="text-center text-[length:calc(12px*var(--fs,1))] leading-tight">{it}</span>
                       </button>
                     </li>
                   ))}
@@ -357,8 +357,8 @@ export function Stack() {
                 <ul className="flex flex-col gap-0.5">
                   {items.map((it) => (
                     <li key={it}>
-                      <button type="button" {...itemProps(it)} className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-[length:calc(14px*var(--fs,1))] transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
-                        <span className="dtile flex size-7 items-center justify-center rounded-[24%] font-display text-[length:calc(12px*var(--fs,1))] font-bold">{abbr(it)}</span>
+                      <button type="button" {...itemProps(it)} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[length:calc(13px*var(--fs,1))] transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
+                        <span className="dtile flex size-6 items-center justify-center rounded-[24%] font-display text-[length:calc(11px*var(--fs,1))] font-bold">{abbr(it)}</span>
                         <span className="flex-1">{it}</span>
                         <span className="text-muted">{t(ck[0])}</span>
                       </button>
@@ -367,7 +367,7 @@ export function Stack() {
                 </ul>
               )}
             </div>
-            <div className="flex items-center justify-between gap-3 px-5 pb-3 text-[length:calc(12px*var(--fs,1))] text-muted"><span>{items.length} {t('items')}</span><span>{t('ql_hint')}</span></div>
+            <div className="flex items-center justify-between gap-3 px-4 pb-2.5 text-[length:calc(11px*var(--fs,1))] text-muted"><span>{items.length} {t('items')}</span><span>{t('ql_hint')}</span></div>
           </div>
         </div>
       </StaticWindow>
@@ -385,8 +385,8 @@ export function TerminalSection() {
   return (
     <Section id="terminal">
       <H2>{t('term_h')}</H2>
-      <p className="mb-8 max-w-[520px] text-muted">{t('term_p')}</p>
-      <div ref={ref} className="min-h-[360px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
+      <p className="mb-12 max-w-[520px] text-muted">{t('term_p')}</p>
+      <div ref={ref} className="min-h-[320px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
     </Section>
   )
 }

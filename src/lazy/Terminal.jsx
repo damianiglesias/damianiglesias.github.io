@@ -147,15 +147,15 @@ export default function TerminalWindow() {
   return (
     <StaticWindow title="damian — zsh" className="w-full">
       <div ref={wrap}>
-        <div className="flex flex-wrap items-center gap-2 px-4 pb-3 text-[length:calc(13px*var(--fs,1))]" role="group" aria-label={t('term_try')}>
+        <div className="flex flex-wrap items-center gap-2 px-3.5 pb-2.5 text-[length:calc(12px*var(--fs,1))]" role="group" aria-label={t('term_try')}>
           <span className="text-muted">{t('term_try')}</span>
           {TRY.map((c) => (
-            <button key={c} type="button" onClick={() => { submit(c); inp.current?.focus({ preventScroll: true }) }} className="obtn splash cursor-pointer rounded-full px-2.5 py-0.5 font-mono">{c}</button>
+            <button key={c} type="button" onClick={() => { submit(c); inp.current?.focus({ preventScroll: true }) }} className="obtn splash cursor-pointer rounded-full px-2 py-0.5 font-mono">{c}</button>
           ))}
         </div>
         <div className="focusbar">
           <div data-lenis-prevent ref={log} role="log" aria-live="polite" onClick={() => inp.current?.focus({ preventScroll: true })}
-            className="h-[360px] cursor-text overflow-auto overscroll-contain px-4 pb-4 font-mono text-[length:calc(13px*var(--fs,1))] leading-6">
+            className="h-[260px] cursor-text overflow-auto overscroll-contain px-3.5 pb-3.5 font-mono text-[length:calc(12px*var(--fs,1))] leading-5">
             {entries.map((e) => e.kind === 'cmd' ? (
               <div key={e.id} className="flex gap-2 text-ink"><span className={e.ok ? 'text-emerald-400' : 'text-red-400'} aria-hidden="true">❯</span><span className="whitespace-pre-wrap break-all">{e.text}</span></div>
             ) : e.kind === 'fetch' ? <Fetch key={e.id} rows={e.rows} /> : <Out key={e.id} lines={e.lines} />)}
