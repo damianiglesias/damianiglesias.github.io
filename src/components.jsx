@@ -31,7 +31,7 @@ const I = ({ children }) => (
 const MailIcon = () => <I><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></I>
 
 const Section = ({ id, children }) => (
-  <section id={id} className="py-20 md:py-[110px]"><div className="mx-auto max-w-[1080px] px-6">{children}</div></section>
+  <section id={id} className="py-14 md:py-20"><div className="mx-auto max-w-[1080px] px-6">{children}</div></section>
 )
 const H2 = ({ children }) => (
   <h2 className="mb-3.5 font-display text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] tracking-[-.02em]">{children}</h2>
@@ -275,7 +275,7 @@ export function Work() {
     <Section id="work">
       <div ref={area}>
         <H2>{t('work_h')}</H2>
-        <p className="mb-12 max-w-[520px] text-muted">{t('work_p')}</p>
+        <p className="mb-8 max-w-[520px] text-muted">{t('work_p')}</p>
         {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
         <div className="grid grid-cols-6 gap-[18px]">{projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}</div>
       </div>
@@ -325,7 +325,7 @@ export function Stack() {
   return (
     <Section id="stack">
       <H2>{t('stack_h')}</H2>
-      <p className="mb-12 max-w-[520px] text-muted">{t('stack_p')}</p>
+      <p className="mb-8 max-w-[520px] text-muted">{t('stack_p')}</p>
       <StaticWindow title="Finder" className="w-full">
         <div className="flex min-h-[340px] flex-col md:flex-row">
           <nav aria-label={t('nav_stack')} className="sidebar flex shrink-0 gap-1 overflow-x-auto p-3 md:w-[250px] md:flex-col md:overflow-visible">
@@ -385,8 +385,8 @@ export function TerminalSection() {
   return (
     <Section id="terminal">
       <H2>{t('term_h')}</H2>
-      <p className="mb-12 max-w-[520px] text-muted">{t('term_p')}</p>
-      <div ref={ref} className="min-h-[480px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
+      <p className="mb-8 max-w-[520px] text-muted">{t('term_p')}</p>
+      <div ref={ref} className="min-h-[360px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
     </Section>
   )
 }
