@@ -34,7 +34,13 @@ const Section = ({ id, children }) => (
   <section id={id} className="py-20 md:py-[110px]"><div className="mx-auto max-w-[1080px] px-6">{children}</div></section>
 )
 const H2 = ({ children }) => (
-  <h2 className="mb-3.5 font-display text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] tracking-[-.02em]">{children}</h2>
+  <motion.h2 initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.6 }}
+    className="mb-3.5 font-display text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] tracking-[-.02em]">{children}</motion.h2>
+)
+
+const SubP = ({ className, children }) => (
+  <motion.p initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.6, delay: 0.1 }}
+    className={className}>{children}</motion.p>
 )
 
 function NavClock() {
@@ -275,7 +281,7 @@ export function Work() {
     <Section id="work">
       <div ref={area}>
         <H2>{t('work_h')}</H2>
-        <p className="mb-12 max-w-[520px] text-muted">{t('work_p')}</p>
+        <SubP className="mb-12 max-w-[520px] text-muted">{t('work_p')}</SubP>
         {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
         <div className="grid grid-cols-6 gap-[18px]">{projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}</div>
       </div>
@@ -325,7 +331,7 @@ export function Stack() {
   return (
     <Section id="stack">
       <H2>{t('stack_h')}</H2>
-      <p className="mb-12 max-w-[520px] text-muted">{t('stack_p')}</p>
+      <SubP className="mb-12 max-w-[520px] text-muted">{t('stack_p')}</SubP>
       <StaticWindow title="Finder" className="w-full">
         <div className="flex min-h-[270px] flex-col md:flex-row">
           <nav aria-label={t('nav_stack')} className="sidebar flex shrink-0 gap-1 overflow-x-auto p-2.5 md:w-[200px] md:flex-col md:overflow-visible">
@@ -341,13 +347,13 @@ export function Stack() {
               <h3 className="font-display text-[length:calc(15px*var(--fs,1))] font-bold">{t(ck[0])}</h3>
               <div className="flex gap-1" role="group">{viewBtn('icons', 'grid', t('view_icons'))}{viewBtn('list', 'list', t('view_list'))}</div>
             </div>
-            <div key={`${cat}${view}`} className="flex-1 p-4">
+            <motion.div key={`${cat}${view}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className="flex-1 p-4">
               {view === 'icons' ? (
                 <ul className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-5">
                   {items.map((it) => (
                     <li key={it} className="flex justify-center">
-                      <button type="button" {...itemProps(it)} className={`flex w-full max-w-[90px] cursor-pointer flex-col items-center gap-1.5 rounded-xl p-1.5 transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
-                        <span className="dtile flex size-12 items-center justify-center rounded-[24%] font-display text-[length:calc(17px*var(--fs,1))] font-bold">{abbr(it)}</span>
+                      <button type="button" {...itemProps(it)} className={`group flex w-full max-w-[90px] cursor-pointer flex-col items-center gap-1.5 rounded-xl p-1.5 transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
+                        <span className="dtile flex size-12 items-center justify-center rounded-[24%] font-display text-[length:calc(17px*var(--fs,1))] font-bold transition-transform duration-300 ease-out group-hover:scale-[1.08]">{abbr(it)}</span>
                         <span className="text-center text-[length:calc(12px*var(--fs,1))] leading-tight">{it}</span>
                       </button>
                     </li>
@@ -366,7 +372,7 @@ export function Stack() {
                   ))}
                 </ul>
               )}
-            </div>
+            </motion.div>
             <div className="flex items-center justify-between gap-3 px-4 pb-2.5 text-[length:calc(11px*var(--fs,1))] text-muted"><span>{items.length} {t('items')}</span><span>{t('ql_hint')}</span></div>
           </div>
         </div>
@@ -385,7 +391,7 @@ export function TerminalSection() {
   return (
     <Section id="terminal">
       <H2>{t('term_h')}</H2>
-      <p className="mb-12 max-w-[520px] text-muted">{t('term_p')}</p>
+      <SubP className="mb-12 max-w-[520px] text-muted">{t('term_p')}</SubP>
       <div ref={ref} className="min-h-[320px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
     </Section>
   )
@@ -449,7 +455,8 @@ export function Contact() {
   return (
     <Section id="contact">
       <H2>{t('contact_h')}</H2>
-      <p className="mb-8 mt-2.5 inline-block select-all break-words border-b-[3px] border-ink font-display text-[clamp(26px,6vw,64px)] font-bold leading-[1.1] tracking-[-.02em]">{EMAIL}</p>
+      <motion.p initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.6, delay: 0.1 }}
+        className="mb-8 mt-2.5 inline-block select-all break-words border-b-[3px] border-ink/70 font-display text-[clamp(26px,6vw,64px)] font-bold leading-[1.1] tracking-[-.02em] transition-colors duration-300 hover:border-ink">{EMAIL}</motion.p>
       <div className="flex flex-wrap items-center gap-3.5">
         <a href={`mailto:${EMAIL}`} className={main}><MailIcon /><Roll>{t('send')}</Roll></a>
         
