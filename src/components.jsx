@@ -148,29 +148,59 @@ const btn = 'group relative inline-flex cursor-pointer items-center gap-2.5 roun
 const main = `${btn} mbtn splash`
 const outline = `${btn} obtn splash`
 
+function Laptop({ progress }) {
+  // progress: 0 (cerrado) -> 1 (abierto). Tapa gira en X, la pantalla hace fade-in de la captura al abrirse del todo.
+  const lidRotate = useTransform(progress, [0, 1], [100, -12])
+  const screenOpacity = useTransform(progress, [0.55, 1], [0, 1])
+  const liftY = useTransform(progress, [0, 1], [14, 0])
+  return (
+    <motion.div style={{ y: liftY }} className="relative mx-auto w-full max-w-[560px]" aria-hidden="true">
+      <div style={{ perspective: 1600 }} className="relative">
+        {/* base */}
+        <div className="gborder relative mx-auto h-[14px] w-full rounded-b-[10px] rounded-t-[3px]" style={{ '--bc': 'var(--color-line)' }}>
+          <div className="absolute left-1/2 top-0 h-[4px] w-[70px] -translate-x-1/2 rounded-b-md bg-ink/15" />
+        </div>
+        {/* lid, hinged at the base, rotating open with scroll */}
+        <motion.div
+          style={{ rotateX: lidRotate, transformOrigin: '50% 100%' }}
+          className="gborder relative aspect-[16/10] w-full overflow-hidden rounded-[14px] bg-panel"
+        >
+          <motion.img style={{ opacity: screenOpacity }} src="./img/home-preview.webp" alt="" className="size-full object-cover" loading="lazy" decoding="async" />
+          <div className="pointer-events-none absolute inset-0 rounded-[14px] ring-1 ring-inset ring-ink/10" />
+        </motion.div>
+      </div>
+    </motion.div>
+  )
+}
+
 export function Hero() {
   const t = useT()
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, amount: 0.05 })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const lidProgress = useTransform(scrollYProgress, [0, 0.7], [0, 1])
   return (
     <header ref={ref} id="hero" className="relative flex min-h-svh items-center overflow-hidden">
       {seen && <Suspense fallback={null}><ShaderBackground /></Suspense>}
       <div className="veil pointer-events-none absolute inset-0" />
-      <div className="relative z-10 mx-auto w-full max-w-[1080px] px-6">
-        <div className="mb-5 flex items-center gap-2.5 text-[length:calc(15px*var(--fs,1))]">
-          <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" /></span>
-          <span className="shiny">{t('status')}</span>
+      <div className="relative z-10 mx-auto grid w-full max-w-[1080px] items-center gap-10 px-6 md:grid-cols-2 md:gap-14">
+        <div>
+          <div className="mb-5 flex items-center gap-2.5 text-[length:calc(15px*var(--fs,1))]">
+            <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" /></span>
+            <span className="shiny">{t('status')}</span>
+          </div>
+          <h1 className="font-display text-[clamp(38px,6.4vw,76px)] font-bold leading-[.98] tracking-[-.03em]"><BlurText text="Damian Iglesias" /></h1>
+          <motion.p initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.7 + INTRO_DELAY, duration: 0.8 }}
+            className="my-6 max-w-[480px] text-[length:calc(17px*var(--fs,1))] text-muted">
+            {t('lead')}
+          </motion.p>
+          <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.9 + INTRO_DELAY, duration: 0.8 }} className="flex flex-wrap gap-3.5">
+            <a href="#work" className={main}><Roll>{t('see')}</Roll></a>
+            <a href="https://github.com/damianiglesias" target="_blank" rel="noopener" className={outline}><Roll>GitHub</Roll></a>
+            <a href={LINKEDIN} target="_blank" rel="noopener" className={outline}><Roll>LinkedIn</Roll></a>
+          </motion.div>
         </div>
-        <h1 className="font-display text-[clamp(48px,10vw,128px)] font-bold leading-[.95] tracking-[-.03em]"><BlurText text="Damian Iglesias" /></h1>
-        <motion.p initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.7 + INTRO_DELAY, duration: 0.8 }}
-          className="my-7 max-w-[520px] text-[length:calc(19px*var(--fs,1))] text-muted">
-          {t('lead')}
-        </motion.p>
-        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.9 + INTRO_DELAY, duration: 0.8 }} className="flex flex-wrap gap-3.5">
-          <a href="#work" className={main}><Roll>{t('see')}</Roll></a>
-          <a href="https://github.com/damianiglesias" target="_blank" rel="noopener" className={outline}><Roll>GitHub</Roll></a>
-          <a href={LINKEDIN} target="_blank" rel="noopener" className={outline}><Roll>LinkedIn</Roll></a>
-        </motion.div>
+        <Laptop progress={lidProgress} />
       </div>
     </header>
   )
