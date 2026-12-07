@@ -7,7 +7,7 @@ import cfg from '../site.config.json'
 
 export const EMAIL = 'damian.iglcar@gmail.com'
 export const GITHUB = 'https://github.com/damianiglesias'
-export const PROJ = [['amnesiaos', 'AmnesiaOS', 'A'], ['omniform', 'Omniform', 'O'], ['pihole', 'Pi-hole', 'P'], ['mchose', 'MCHOSE Linux Hub', 'M']]
+export const PROJ = [['omniform', 'Omniform', 'O'], ['pihole', 'Pi-hole', 'P'], ['mchose', 'MCHOSE Linux Hub', 'M']]
 export const WINDOWS = PROJ
 
 /* ---------- icons ---------- */

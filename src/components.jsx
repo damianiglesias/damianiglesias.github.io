@@ -11,9 +11,6 @@ import { AnimatePresence, motion, useAnimationControls, useDragControls, useInVi
 const EMAIL = 'damian.iglcar@gmail.com'
 
 const projects = [
-  { id: 'amnesiaos', big: true, kind: 'k_os', title: 'AmnesiaOS', text: 'p_amnesia',
-    tags: ['Linux From Scratch', 'Kernel 6.16.1', 'initramfs', 'BusyBox'],
-    links: [['l_page', './amnesiaos/'], ['l_iso', 'https://github.com/damianiglesias/amnesiaOS/releases'], ['l_gh', 'https://github.com/damianiglesias/amnesiaOS'], ['l_docs', 'https://mintlify.wiki/damianiglesias/amnesiaOS']] },
   { id: 'omniform', kind: 'k_app', title: 'Omniform', text: 'p_omni',
     tags: ['Tauri', 'React', 'Rust'],
     links: [['l_page', './omniform/'], ['l_dl', 'https://github.com/damianiglesias/omniform/releases'], ['l_gh', 'https://github.com/damianiglesias/omniform'], ['l_docs', 'https://mintlify.wiki/damianiglesias/omniform']] },
