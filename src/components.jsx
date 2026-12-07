@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Glass } from 'glisse'
 import { useLang, useT, LINKEDIN } from './i18n.jsx'
 import { ControlCenter, INTRO_DELAY, Ic, ICON, dockTarget, getMotion, play, setTheme, toast, useClock, useFocusTrap, useMotion, useTheme, useWin, useWinsAll, winSet } from './extras.jsx'
 import StaticWindow from './StaticWindow.jsx'
@@ -12,6 +11,9 @@ import { AnimatePresence, motion, useAnimationControls, useDragControls, useInVi
 const EMAIL = 'damian.iglcar@gmail.com'
 
 const projects = [
+  { id: 'amnesiaos', big: true, kind: 'k_os', title: 'AmnesiaOS', text: 'p_amnesia',
+    tags: ['Linux From Scratch', 'Kernel 6.16.1', 'initramfs', 'BusyBox'],
+    links: [['l_page', './amnesiaos/'], ['l_iso', 'https://github.com/damianiglesias/amnesiaOS/releases'], ['l_gh', 'https://github.com/damianiglesias/amnesiaOS'], ['l_docs', 'https://mintlify.wiki/damianiglesias/amnesiaOS']] },
   { id: 'omniform', kind: 'k_app', title: 'Omniform', text: 'p_omni',
     tags: ['Tauri', 'React', 'Rust'],
     links: [['l_page', './omniform/'], ['l_dl', 'https://github.com/damianiglesias/omniform/releases'], ['l_gh', 'https://github.com/damianiglesias/omniform'], ['l_docs', 'https://mintlify.wiki/damianiglesias/omniform']] },
@@ -34,13 +36,7 @@ const Section = ({ id, children }) => (
   <section id={id} className="py-20 md:py-[110px]"><div className="mx-auto max-w-[1080px] px-6">{children}</div></section>
 )
 const H2 = ({ children }) => (
-  <motion.h2 initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.6 }}
-    className="mb-3.5 font-display text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] tracking-[-.02em]">{children}</motion.h2>
-)
-
-const SubP = ({ className, children }) => (
-  <motion.p initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.6, delay: 0.1 }}
-    className={className}>{children}</motion.p>
+  <h2 className="mb-3.5 font-display text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] tracking-[-.02em]">{children}</h2>
 )
 
 function NavClock() {
@@ -49,12 +45,11 @@ function NavClock() {
   return <button type="button" onClick={() => window.dispatchEvent(new Event('open-widgets'))} aria-label={t('widgets')} className="hidden cursor-pointer text-[length:calc(14px*var(--fs,1))] tabular-nums text-muted transition-colors hover:text-ink sm:block">{time}</button>
 }
 
-/* Aceternity-style floating navbar: hides on scroll down, stays while using its links, with language and theme toggles.
-   Stays hidden through the laptop-zoom intro (#top) and only starts appearing once that section has scrolled past. */
+/* Aceternity-style floating navbar: hides on scroll down, stays while using its links, with language and theme toggles */
 export function FloatingNav() {
   const { scrollY } = useScroll()
   const { lang, setLang, t } = useLang()
-  const [show, setShow] = useState(false)
+  const [show, setShow] = useState(true)
   const theme = useTheme()
   const locked = useRef(false), timer = useRef(0)
   useEffect(() => {
@@ -67,35 +62,29 @@ export function FloatingNav() {
     return () => document.removeEventListener('click', click)
   }, [])
   useMotionValueEvent(scrollY, 'change', (v) => {
-    const hero = document.getElementById('top')
-    const introEnd = hero ? hero.offsetHeight - window.innerHeight * 0.3 : 0
-    if (v < introEnd) { setShow(false); return }
     if (locked.current) {
       setShow(true)
       clearTimeout(timer.current); timer.current = setTimeout(() => { locked.current = false }, 250)
       return
     }
-    setShow(v < introEnd + 80 || v < (scrollY.getPrevious() ?? 0))
+    setShow(v < 80 || v < (scrollY.getPrevious() ?? 0))
   })
   return (
     <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
-      <motion.div
+      <motion.nav aria-label="Main"
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: show ? 0 : -90, opacity: show ? 1 : 0 }}
         transition={{ duration: 0.3 }}
-        className="pointer-events-auto"
+        className="pointer-events-auto flex items-center gap-4 rounded-full border border-line bg-bg/70 px-5 py-2.5 text-[length:calc(15px*var(--fs,1))] backdrop-blur-md sm:gap-6 sm:px-6"
       >
-        <Glass aria-label="Main" role="navigation" style={{ borderRadius: 999 }}
-          className="flex items-center gap-4 px-5 py-2.5 text-[length:calc(15px*var(--fs,1))] sm:gap-6 sm:px-6">
-          <a href="#top" className="hidden font-display font-bold md:block">Damian Iglesias</a>
-          {[['work', 'nav_work'], ['stack', 'nav_stack'], ['contact', 'nav_contact']].map(([id, k]) => (
-            <a key={id} href={`#${id}`} className="text-muted transition-colors hover:text-ink">{t(k)}</a>
-          ))}
-          <span className="h-4 w-px bg-line" aria-hidden="true" />
-          <NavClock />
-          <ControlCenter />
-        </Glass>
-      </motion.div>
+        <a href="#top" className="hidden font-display font-bold md:block">Damian Iglesias</a>
+        {[['work', 'nav_work'], ['stack', 'nav_stack'], ['contact', 'nav_contact']].map(([id, k]) => (
+          <a key={id} href={`#${id}`} className="text-muted transition-colors hover:text-ink">{t(k)}</a>
+        ))}
+        <span className="h-4 w-px bg-line" aria-hidden="true" />
+        <NavClock />
+        <ControlCenter />
+      </motion.nav>
     </div>
   )
 }
@@ -152,65 +141,28 @@ const btn = 'group relative inline-flex cursor-pointer items-center gap-2.5 roun
 const main = `${btn} mbtn splash`
 const outline = `${btn} obtn splash`
 
-/* ---------- Hero: laptop opens, then we zoom into its screen, which becomes the page.
-   Timeline is split into non-overlapping phases on purpose: rotating a 3D element (rotateX) and
-   scaling it up a lot at the same time can visibly distort the shape in some browsers, so the
-   lid finishes opening (rotation settles at 0) BEFORE any scaling starts. Scale-only zoom afterwards
-   stays a perfect rectangle. ---------- */
-function LaptopRig({ progress, src }) {
-  // Phase A 0 -> 0.22: text only, laptop closed and still (handled by caller).
-  // Phase B 0.22 -> 0.45: lid opens, rotation only, no scale yet.
-  // Phase C 0.45 -> 1: rotation is done (locked at 0deg), scale-only zoom toward the screen.
-  const lidRotate = useTransform(progress, [0.22, 0.45], [-92, 0])
-  const screenOpacity = useTransform(progress, [0.3, 0.46], [0, 1])
-  const rigScale = useTransform(progress, [0.45, 1], [1, 12])
-  const frameOpacity = useTransform(progress, [0.7, 0.88], [1, 0])
-  return (
-    <motion.div style={{ scale: rigScale }} className="relative mx-auto w-[min(640px,80vw)]">
-      <div style={{ perspective: 1600 }}>
-        {/* lid, hinged at the base — rotation only happens in phase B, before any scaling, to avoid 3D distortion */}
-        <motion.div style={{ rotateX: lidRotate, transformOrigin: '50% 100%' }}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-ink/25 bg-panel shadow-[0_40px_90px_-30px_rgba(0,0,0,.6)]">
-          <motion.div style={{ opacity: frameOpacity }} className="absolute inset-0 flex items-center justify-center bg-bg">
-            <span className="font-display text-[length:calc(13px*var(--fs,1))] font-bold text-muted">DI</span>
-          </motion.div>
-          <motion.img style={{ opacity: screenOpacity }} src={src} alt=""
-            className="absolute inset-0 size-full object-cover object-top" loading="eager" decoding="async" />
-        </motion.div>
-      </div>
-      {/* base, flat, no 3D transform on it at all */}
-      <div className="relative mx-auto h-3.5 w-full rounded-b-[10px] rounded-t-[3px] border border-ink/25 bg-panel">
-        <div className="absolute left-1/2 top-0 h-1 w-[18%] -translate-x-1/2 rounded-b-md bg-ink/20" />
-      </div>
-    </motion.div>
-  )
-}
-
 export function Hero() {
   const t = useT()
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, amount: 0.05 })
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  // text is fully gone (opacity 0) well before the lid starts opening at 0.22, so the two never overlap
-  const introOpacity = useTransform(scrollYProgress, [0, 0.14], [1, 0])
-  const introY = useTransform(scrollYProgress, [0, 0.14], [0, -30])
-  const rigOpacity = useTransform(scrollYProgress, [0.9, 1], [1, 0])
-  const bgOpacity = useTransform(scrollYProgress, [0, 0.88], [1, 0])
   return (
-    <header ref={ref} id="top" className="relative shrink-0" style={{ height: '320vh' }}>
-      <div className="sticky top-0 flex min-h-svh w-full items-center justify-center overflow-hidden">
-        {seen && <Suspense fallback={null}><ShaderBackground /></Suspense>}
-        <motion.div style={{ opacity: bgOpacity }} className="veil pointer-events-none absolute inset-0" />
-        <motion.div style={{ opacity: introOpacity, y: introY }} className="pointer-events-none absolute top-[14%] z-0 px-6 text-center">
-          <div className="mb-4 flex items-center justify-center gap-2.5 text-[length:calc(15px*var(--fs,1))]">
-            <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" /></span>
-            <span className="shiny">{t('status')}</span>
-          </div>
-          <h1 className="font-display text-[clamp(32px,6vw,60px)] font-bold leading-[.98] tracking-[-.03em]"><BlurText text="Damian Iglesias" /></h1>
-          <p className="mx-auto mt-4 max-w-[440px] text-[length:calc(16px*var(--fs,1))] text-muted">{t('lead')}</p>
-        </motion.div>
-        <motion.div style={{ opacity: rigOpacity }} className="relative z-10">
-          <LaptopRig progress={scrollYProgress} src="./img/home-preview.webp" />
+    <header ref={ref} id="hero" className="relative flex min-h-svh items-center overflow-hidden">
+      {seen && <Suspense fallback={null}><ShaderBackground /></Suspense>}
+      <div className="veil pointer-events-none absolute inset-0" />
+      <div className="relative z-10 mx-auto w-full max-w-[1080px] px-6">
+        <div className="mb-5 flex items-center gap-2.5 text-[length:calc(15px*var(--fs,1))]">
+          <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" /></span>
+          <span className="shiny">{t('status')}</span>
+        </div>
+        <h1 className="font-display text-[clamp(48px,10vw,128px)] font-bold leading-[.95] tracking-[-.03em]"><BlurText text="Damian Iglesias" /></h1>
+        <motion.p initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.7 + INTRO_DELAY, duration: 0.8 }}
+          className="my-7 max-w-[520px] text-[length:calc(19px*var(--fs,1))] text-muted">
+          {t('lead')}
+        </motion.p>
+        <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.9 + INTRO_DELAY, duration: 0.8 }} className="flex flex-wrap gap-3.5">
+          <a href="#work" className={main}><Roll>{t('see')}</Roll></a>
+          <a href="https://github.com/damianiglesias" target="_blank" rel="noopener" className={outline}><Roll>GitHub</Roll></a>
+          <a href={LINKEDIN} target="_blank" rel="noopener" className={outline}><Roll>LinkedIn</Roll></a>
         </motion.div>
       </div>
     </header>
@@ -268,10 +220,10 @@ export function WindowFrame({ id, title, big, max: maxDeg = 6, area, className =
         onPointerLeave={() => { px.set(0); py.set(0) }}
         style={{ rotateX, rotateY, transformPerspective: 900, zIndex: z, position: 'relative' }}
         className="gborder group flex h-full flex-col rounded-[22px]">
-        <div className="tbar flex touch-none select-none items-center gap-2 px-3.5 pb-2.5 pt-3" style={{ cursor: 'grab' }}
+        <div className="tbar flex touch-none select-none items-center gap-2 px-4 pb-3 pt-3.5" style={{ cursor: 'grab' }}
           onPointerDown={(e) => { setZ(++zTop); dc.start(e) }}>
-          <span className="flex gap-1.5" aria-hidden="true"><i className="size-2.5 rounded-full bg-[#ff5f57]" /><i className="size-2.5 rounded-full bg-[#febc2e]" /><i className="size-2.5 rounded-full bg-[#28c840]" /></span>
-          <span className="flex-1 pr-[46px] text-center text-[length:calc(12px*var(--fs,1))] text-muted">{title}</span>
+          <span className="flex gap-2" aria-hidden="true"><i className="size-3 rounded-full bg-[#ff5f57]" /><i className="size-3 rounded-full bg-[#febc2e]" /><i className="size-3 rounded-full bg-[#28c840]" /></span>
+          <span className="flex-1 pr-[52px] text-center text-[length:calc(13px*var(--fs,1))] text-muted">{title}</span>
         </div>
         <div className={`flex flex-1 flex-col ${bodyClass}`}>{typeof children === 'function' ? children({ l1, l2, l3 }) : children}</div>
       </motion.article>
@@ -282,18 +234,18 @@ export function WindowFrame({ id, title, big, max: maxDeg = 6, area, className =
 function WindowCard({ p, area }) {
   const t = useT()
   return (
-    <WindowFrame id={p.id} title={p.title} big={p.big} max={p.big ? 3 : 6} area={area} bodyClass={p.big ? 'p-6 pt-4 md:p-8 md:pt-5' : 'p-6 pt-4'}>
+    <WindowFrame id={p.id} title={p.title} big={p.big} max={p.big ? 3 : 6} area={area} bodyClass={p.big ? 'p-8 pt-6 md:p-11 md:pt-8' : 'p-8 pt-6'}>
       {({ l1, l2, l3 }) => (
         <>
           <motion.div style={l1}>
-            <div className="mb-2 text-[length:calc(13px*var(--fs,1))] font-medium text-muted">{t(p.kind)}</div>
-            <h3 className={`mb-2 font-display font-bold leading-[1.1] ${p.big ? 'text-[clamp(26px,3.8vw,44px)]' : 'text-[clamp(20px,2.6vw,30px)]'}`}>{p.title}</h3>
+            <div className="mb-2.5 text-[length:calc(15px*var(--fs,1))] font-medium text-muted">{t(p.kind)}</div>
+            <h3 className={`mb-3 font-display font-bold leading-[1.1] ${p.big ? 'text-[clamp(34px,5vw,60px)]' : 'text-[clamp(26px,3.4vw,40px)]'}`}>{p.title}</h3>
           </motion.div>
-          <motion.p style={l2} className="max-w-[56ch] text-[length:calc(14px*var(--fs,1))] text-muted">{t(p.text)}</motion.p>
-          <motion.ul style={l3} className="my-4 flex flex-wrap gap-1.5">
-            {p.tags.map((g) => <li key={g} className="tag rounded-full px-2.5 py-0.5 text-[length:calc(12px*var(--fs,1))] text-muted transition-colors duration-300 group-hover:text-ink">{g}</li>)}
+          <motion.p style={l2} className="max-w-[56ch] text-muted">{t(p.text)}</motion.p>
+          <motion.ul style={l3} className="my-[22px] flex flex-wrap gap-2">
+            {p.tags.map((g) => <li key={g} className="tag rounded-full px-3 py-1 text-sm text-muted transition-colors duration-300 group-hover:text-ink">{g}</li>)}
           </motion.ul>
-          <motion.div style={l3} className="mt-auto flex flex-wrap gap-4 pt-1 text-[length:calc(14px*var(--fs,1))] font-medium">
+          <motion.div style={l3} className="mt-auto flex flex-wrap gap-5 pt-1.5 font-medium">
             {p.links.map(([l, h]) => (
               <a key={l} href={h} {...(h.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})} aria-label={`${t(l)}: ${p.title}`} className="uline group/link inline-flex items-center gap-1 transition-colors">
                 {t(l)}<span aria-hidden="true" className="-ml-3 w-3 opacity-0 transition-all duration-200 group-hover/link:ml-0 group-focus-visible/link:ml-0 group-hover/link:opacity-100 group-focus-visible/link:opacity-100">↗</span>
@@ -322,7 +274,7 @@ export function Work() {
     <Section id="work">
       <div ref={area}>
         <H2>{t('work_h')}</H2>
-        <SubP className="mb-12 max-w-[520px] text-muted">{t('work_p')}</SubP>
+        <p className="mb-12 max-w-[520px] text-muted">{t('work_p')}</p>
         {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
         <div className="grid grid-cols-6 gap-[18px]">{projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}</div>
       </div>
@@ -372,30 +324,30 @@ export function Stack() {
   return (
     <Section id="stack">
       <H2>{t('stack_h')}</H2>
-      <SubP className="mb-12 max-w-[520px] text-muted">{t('stack_p')}</SubP>
+      <p className="mb-12 max-w-[520px] text-muted">{t('stack_p')}</p>
       <StaticWindow title="Finder" className="w-full">
-        <div className="flex min-h-[270px] flex-col md:flex-row">
-          <nav aria-label={t('nav_stack')} className="sidebar flex shrink-0 gap-1 overflow-x-auto p-2.5 md:w-[200px] md:flex-col md:overflow-visible">
+        <div className="flex min-h-[340px] flex-col md:flex-row">
+          <nav aria-label={t('nav_stack')} className="sidebar flex shrink-0 gap-1 overflow-x-auto p-3 md:w-[250px] md:flex-col md:overflow-visible">
             {cats.map(([k, ic], i) => (
               <button key={k} type="button" aria-current={cat === i} onClick={() => { setCat(i); setSel(null) }}
-                className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[length:calc(13px*var(--fs,1))] transition-colors md:w-full ${cat === i ? 'bg-ink/10 text-ink' : 'text-muted hover:text-ink'}`}>
-                <Ic d={ICON[ic]} className="size-3.5 shrink-0" /><span className="min-w-0 whitespace-nowrap md:whitespace-normal md:leading-tight">{t(k)}</span>
+                className={`flex shrink-0 cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[length:calc(14px*var(--fs,1))] transition-colors md:w-full ${cat === i ? 'bg-ink/10 text-ink' : 'text-muted hover:text-ink'}`}>
+                <Ic d={ICON[ic]} className="size-4 shrink-0" /><span className="min-w-0 whitespace-nowrap md:whitespace-normal md:leading-tight">{t(k)}</span>
               </button>
             ))}
           </nav>
           <div className="flex min-w-0 flex-1 flex-col">
-            <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-3">
-              <h3 className="font-display text-[length:calc(15px*var(--fs,1))] font-bold">{t(ck[0])}</h3>
+            <div className="flex items-center justify-between gap-3 px-5 pb-1 pt-4">
+              <h3 className="font-display text-[length:calc(17px*var(--fs,1))] font-bold">{t(ck[0])}</h3>
               <div className="flex gap-1" role="group">{viewBtn('icons', 'grid', t('view_icons'))}{viewBtn('list', 'list', t('view_list'))}</div>
             </div>
-            <motion.div key={`${cat}${view}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className="flex-1 p-4">
+            <div key={`${cat}${view}`} className="flex-1 p-5">
               {view === 'icons' ? (
-                <ul className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-5">
+                <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 md:grid-cols-5">
                   {items.map((it) => (
                     <li key={it} className="flex justify-center">
-                      <button type="button" {...itemProps(it)} className={`group flex w-full max-w-[90px] cursor-pointer flex-col items-center gap-1.5 rounded-xl p-1.5 transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
-                        <span className="dtile flex size-12 items-center justify-center rounded-[24%] font-display text-[length:calc(17px*var(--fs,1))] font-bold transition-transform duration-300 ease-out group-hover:scale-[1.08]">{abbr(it)}</span>
-                        <span className="text-center text-[length:calc(12px*var(--fs,1))] leading-tight">{it}</span>
+                      <button type="button" {...itemProps(it)} className={`flex w-full max-w-[110px] cursor-pointer flex-col items-center gap-2 rounded-xl p-2 transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
+                        <span className="dtile flex size-16 items-center justify-center rounded-[24%] font-display text-[length:calc(22px*var(--fs,1))] font-bold">{abbr(it)}</span>
+                        <span className="text-center text-[length:calc(13px*var(--fs,1))] leading-tight">{it}</span>
                       </button>
                     </li>
                   ))}
@@ -404,8 +356,8 @@ export function Stack() {
                 <ul className="flex flex-col gap-0.5">
                   {items.map((it) => (
                     <li key={it}>
-                      <button type="button" {...itemProps(it)} className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[length:calc(13px*var(--fs,1))] transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
-                        <span className="dtile flex size-6 items-center justify-center rounded-[24%] font-display text-[length:calc(11px*var(--fs,1))] font-bold">{abbr(it)}</span>
+                      <button type="button" {...itemProps(it)} className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-[length:calc(14px*var(--fs,1))] transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
+                        <span className="dtile flex size-7 items-center justify-center rounded-[24%] font-display text-[length:calc(12px*var(--fs,1))] font-bold">{abbr(it)}</span>
                         <span className="flex-1">{it}</span>
                         <span className="text-muted">{t(ck[0])}</span>
                       </button>
@@ -413,8 +365,8 @@ export function Stack() {
                   ))}
                 </ul>
               )}
-            </motion.div>
-            <div className="flex items-center justify-between gap-3 px-4 pb-2.5 text-[length:calc(11px*var(--fs,1))] text-muted"><span>{items.length} {t('items')}</span><span>{t('ql_hint')}</span></div>
+            </div>
+            <div className="flex items-center justify-between gap-3 px-5 pb-3 text-[length:calc(12px*var(--fs,1))] text-muted"><span>{items.length} {t('items')}</span><span>{t('ql_hint')}</span></div>
           </div>
         </div>
       </StaticWindow>
@@ -432,8 +384,8 @@ export function TerminalSection() {
   return (
     <Section id="terminal">
       <H2>{t('term_h')}</H2>
-      <SubP className="mb-12 max-w-[520px] text-muted">{t('term_p')}</SubP>
-      <div ref={ref} className="min-h-[320px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
+      <p className="mb-12 max-w-[520px] text-muted">{t('term_p')}</p>
+      <div ref={ref} className="min-h-[480px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
     </Section>
   )
 }
@@ -496,8 +448,7 @@ export function Contact() {
   return (
     <Section id="contact">
       <H2>{t('contact_h')}</H2>
-      <motion.p initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.6, delay: 0.1 }}
-        className="mb-8 mt-2.5 inline-block select-all break-words border-b-[3px] border-ink/70 font-display text-[clamp(26px,6vw,64px)] font-bold leading-[1.1] tracking-[-.02em] transition-colors duration-300 hover:border-ink">{EMAIL}</motion.p>
+      <p className="mb-8 mt-2.5 inline-block select-all break-words border-b-[3px] border-ink font-display text-[clamp(26px,6vw,64px)] font-bold leading-[1.1] tracking-[-.02em]">{EMAIL}</p>
       <div className="flex flex-wrap items-center gap-3.5">
         <a href={`mailto:${EMAIL}`} className={main}><MailIcon /><Roll>{t('send')}</Roll></a>
         

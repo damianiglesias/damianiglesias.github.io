@@ -6,14 +6,14 @@ import StaticWindow from '../StaticWindow.jsx'
 
 const V = __VERSIONS__
 const CMDS = ['help', 'about', 'ls', 'cat', 'open', 'projects', 'stack', 'theme', 'lang', 'motion', 'sound', 'email', 'github', 'linkedin', 'fastfetch', 'neofetch', 'whoami', 'uname', 'fortune', 'coffee', 'matrix', 'history', 'clear', 'date', 'echo', 'sudo', 'rm', 'exit']
-const HELP = ['help          list commands', 'about         who is behind this site', 'ls            list sections', 'cat <project>  omniform | pihole | mchose', 'open <x>       home | work | stack | contact', 'projects      list projects', 'stack         list tools', 'theme <x>      dark | light | toggle', 'lang <x>       en | es', 'motion <x>     on | off', 'sound <x>      on | off', 'email         copy the email address', 'github | linkedin', 'fastfetch     system info', 'whoami | uname | fortune | coffee | matrix', 'history | clear | date | echo']
+const HELP = ['help          list commands', 'about         who is behind this site', 'ls            list sections', 'cat <project>  amnesiaos | omniform | pihole', 'open <x>       home | work | stack | contact', 'projects      list projects', 'stack         list tools', 'theme <x>      dark | light | toggle', 'lang <x>       en | es', 'motion <x>     on | off', 'sound <x>      on | off', 'email         copy the email address', 'github | linkedin', 'fastfetch     system info', 'whoami | uname | fortune | coffee | matrix', 'history | clear | date | echo']
 const CAT = {
+  amnesiaos: ['AmnesiaOS', 'Minimal Linux built from scratch that boots entirely into RAM.', 'stack: Linux From Scratch, Kernel 6.16.1, initramfs, BusyBox', 'repo:  github.com/damianiglesias/amnesiaOS'],
   omniform: ['Omniform', 'Paste a link, pick a format, get the file.', 'stack: Tauri, React, Rust', 'repo:  github.com/damianiglesias/omniform'],
   pihole: ['Pi-hole & Unbound deploy', 'One script sets up a private, recursive DNS server on Ubuntu Server.', 'stack: Bash, Ansible, Docker', 'repo:  github.com/damianiglesias/pihole-ubuntu-deploy'],
-  mchose: ['MCHOSE Linux Hub', 'GTK4/libadwaita app to configure MCHOSE gaming mice on Linux.', 'stack: Python, GTK4, libadwaita', 'repo:  github.com/damianiglesias/mchose-hub-linux'],
 }
 const FORTUNES = ["There is no cloud, just someone else's computer.", 'It works on my machine.', 'Have you tried turning it off and on again?', 'Real programmers read the man pages.', 'Always back up before you rm.']
-const TRY = ['help', 'fastfetch', 'ls', 'cat omniform', 'theme light']
+const TRY = ['help', 'fastfetch', 'ls', 'cat amnesiaos', 'theme light']
 const LOGO = ['██████╗ ██╗', '██╔══██╗██║', '██║  ██║██║', '██║  ██║██║', '██████╔╝██║', '╚═════╝ ╚═╝']
 const SWATCH = ['#ff5f57', '#febc2e', '#28c840', '#60a5fa', '#c084fc', '#f472b6', '#f4f4f5', '#8b8b92']
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -66,7 +66,7 @@ export default function TerminalWindow() {
     return () => removeEventListener('focus-terminal', f)
   }, [])
 
-  const fetchRows = () => [['user', 'guest@portfolio'], ['os', 'macOS Sequoia (inspired)'], ['kernel', 'Darwin 24.0'], ['shell', 'zsh 5.9'], ['stack', `React ${V.react} · Tailwind ${V.tailwind}`], ['motion', `Motion ${V.motion}`], ['theme', theme], ['lang', lang], ['uptime', `${Math.round(performance.now() / 1000)}s`], ['font', 'Inter Variable']]
+  const fetchRows = () => [['user', 'guest@portfolio'], ['os', 'AmnesiaOS (inspired)'], ['kernel', '6.16.1-amnesia'], ['shell', 'zsh 5.9'], ['stack', `React ${V.react} · Tailwind ${V.tailwind}`], ['motion', `Motion ${V.motion}`], ['theme', theme], ['lang', lang], ['uptime', `${Math.round(performance.now() / 1000)}s`], ['font', 'Inter Variable']]
 
   const run = (raw) => {
     const [c = '', ...a] = raw.trim().split(/\s+/), arg = a.join(' ').toLowerCase()
@@ -77,7 +77,7 @@ export default function TerminalWindow() {
       case 'help': out = HELP; break
       case 'about': out = ['Damian Iglesias: systems administration and networking student.', 'I automate infrastructure and build Linux systems from scratch.']; break
       case 'ls': out = ['home/  work/  stack/  terminal/  contact/']; break
-      case 'cat': if (CAT[arg]) out = CAT[arg]; else { out = ['usage: cat <omniform|pihole|mchose>']; good = false } break
+      case 'cat': if (CAT[arg]) out = CAT[arg]; else { out = ['usage: cat <amnesiaos|omniform|pihole>']; good = false } break
       case 'open': {
         const valid = ['home', 'work', 'stack', 'contact'].includes(arg)
         if (valid) scrollToId(arg === 'home' ? 'top' : arg); else good = false
@@ -98,7 +98,7 @@ export default function TerminalWindow() {
       case 'linkedin': window.open(LINKEDIN, '_blank', 'noopener'); out = ['opening linkedin...']; break
       case 'fastfetch': case 'neofetch': fetch = true; break
       case 'whoami': out = ['guest']; break
-      case 'uname': out = ['Darwin portfolio 24.0.0 arm64']; break
+      case 'uname': out = ['Linux portfolio 6.16.1-amnesia x86_64 GNU/Linux']; break
       case 'fortune': out = [FORTUNES[(Math.random() * FORTUNES.length) | 0]]; break
       case 'coffee': out = ['    ( (', '     ) )', '  .------.', '  |      |]', "  '------'", '  one coffee, coming up.']; break
       case 'matrix': window.dispatchEvent(new Event('matrix')); out = ['Wake up, Neo...', 'The Matrix has you.']; break
@@ -147,15 +147,15 @@ export default function TerminalWindow() {
   return (
     <StaticWindow title="damian — zsh" className="w-full">
       <div ref={wrap}>
-        <div className="flex flex-wrap items-center gap-2 px-3.5 pb-2.5 text-[length:calc(12px*var(--fs,1))]" role="group" aria-label={t('term_try')}>
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-3 text-[length:calc(13px*var(--fs,1))]" role="group" aria-label={t('term_try')}>
           <span className="text-muted">{t('term_try')}</span>
           {TRY.map((c) => (
-            <button key={c} type="button" onClick={() => { submit(c); inp.current?.focus({ preventScroll: true }) }} className="obtn splash cursor-pointer rounded-full px-2 py-0.5 font-mono">{c}</button>
+            <button key={c} type="button" onClick={() => { submit(c); inp.current?.focus({ preventScroll: true }) }} className="obtn splash cursor-pointer rounded-full px-2.5 py-0.5 font-mono">{c}</button>
           ))}
         </div>
         <div className="focusbar">
           <div data-lenis-prevent ref={log} role="log" aria-live="polite" onClick={() => inp.current?.focus({ preventScroll: true })}
-            className="h-[260px] cursor-text overflow-auto overscroll-contain px-3.5 pb-3.5 font-mono text-[length:calc(12px*var(--fs,1))] leading-5">
+            className="h-[360px] cursor-text overflow-auto overscroll-contain px-4 pb-4 font-mono text-[length:calc(13px*var(--fs,1))] leading-6">
             {entries.map((e) => e.kind === 'cmd' ? (
               <div key={e.id} className="flex gap-2 text-ink"><span className={e.ok ? 'text-emerald-400' : 'text-red-400'} aria-hidden="true">❯</span><span className="whitespace-pre-wrap break-all">{e.text}</span></div>
             ) : e.kind === 'fetch' ? <Fetch key={e.id} rows={e.rows} /> : <Out key={e.id} lines={e.lines} />)}

@@ -4,7 +4,7 @@ import { LINKEDIN, useLang } from '../i18n.jsx'
 import { EMAIL, GITHUB, Ic, ICON, PROJ, copyEmail, downloadVcard, openProject, openTerminal, setTheme, toast, useFocusTrap, useTheme } from '../extras.jsx'
 
 const STACK = [['s_prog', 'code'], ['s_linux', 'term'], ['s_auto', 'zap'], ['s_net', 'lang'], ['s_virt', 'stack'], ['s_sec', 'shield']]
-const SUGGESTED = ['act-term', 'sec-work', 'proj-omniform', 'act-theme', 'act-copy', 'act-launchpad']
+const SUGGESTED = ['act-term', 'sec-work', 'proj-amnesiaos', 'act-theme', 'act-copy', 'act-launchpad']
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const getRecent = () => { try { return JSON.parse(localStorage.getItem('recent') || '[]') } catch { return [] } }
 const pushRecent = (id) => { try { localStorage.setItem('recent', JSON.stringify([id, ...getRecent().filter((x) => x !== id)].slice(0, 4))) } catch {} }

@@ -69,5 +69,5 @@ export default function ShaderBackground() {
     if (!still) hero.addEventListener('pointermove', move)
     return () => { cancelAnimationFrame(raf); mo.disconnect(); io.disconnect(); ro.disconnect(); hero.removeEventListener('pointermove', move) }
   }, [motionOn])
-  return <canvas ref={ref} data-glisse-backdrop="" aria-hidden="true" className="absolute inset-0 size-full" />
+  return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 size-full" />
 }

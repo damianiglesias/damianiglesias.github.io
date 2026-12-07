@@ -4,7 +4,7 @@ import { LINKEDIN, useLang } from '../i18n.jsx'
 import { CloseButton, GITHUB, SHORTCUTS, Ic, ICON, PROJ, copyEmail, downloadVcard, openProject, toast, useFocusTrap } from '../extras.jsx'
 
 const TZ = 'Europe/Madrid'
-const SUB = { omniform: 'Tauri · React · Rust', pihole: 'Bash · Ansible · Docker', mchose: 'Python · GTK4 · libadwaita' }
+const SUB = { amnesiaos: 'Linux · initramfs · RAM', omniform: 'Tauri · React · Rust', pihole: 'Bash · Ansible · Docker' }
 const QUICK = ['k_search', 'k_help', 'k_launchpad', 'k_mc', 'k_about', 'k_term', 'k_theme', 'k_copy']
 const TIPS = ['tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tip6']
 const pad = (n) => String(n).padStart(2, '0')
