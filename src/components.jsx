@@ -152,29 +152,36 @@ const btn = 'group relative inline-flex cursor-pointer items-center gap-2.5 roun
 const main = `${btn} mbtn splash`
 const outline = `${btn} obtn splash`
 
-/* ---------- Hero: the laptop opens and we zoom into its screen, which becomes the page ---------- */
+/* ---------- Hero: laptop opens, then we zoom into its screen, which becomes the page.
+   Timeline is split into non-overlapping phases on purpose: rotating a 3D element (rotateX) and
+   scaling it up a lot at the same time can visibly distort the shape in some browsers, so the
+   lid finishes opening (rotation settles at 0) BEFORE any scaling starts. Scale-only zoom afterwards
+   stays a perfect rectangle. ---------- */
 function LaptopRig({ progress, src }) {
-  // 0 -> 0.32: lid opens (closed to upright). 0.3 -> 1: whole rig scales up as if the camera moves into the screen,
-  // large enough that the screen's content fully covers the viewport by the end (screen is ~82vw wide at scale 1,
-  // so it needs roughly 1/0.82 ≈ 1.22x just to reach full width — scaling to 11 gives ample overscan at any aspect ratio).
-  const lidRotate = useTransform(progress, [0, 0.32], [-92, 0])
-  const screenOpacity = useTransform(progress, [0.18, 0.36], [0, 1])
-  const rigScale = useTransform(progress, [0.3, 1], [1, 11])
-  const frameOpacity = useTransform(progress, [0.7, 0.9], [1, 0])
+  // Phase A 0 -> 0.22: text only, laptop closed and still (handled by caller).
+  // Phase B 0.22 -> 0.45: lid opens, rotation only, no scale yet.
+  // Phase C 0.45 -> 1: rotation is done (locked at 0deg), scale-only zoom toward the screen.
+  const lidRotate = useTransform(progress, [0.22, 0.45], [-92, 0])
+  const screenOpacity = useTransform(progress, [0.3, 0.46], [0, 1])
+  const rigScale = useTransform(progress, [0.45, 1], [1, 12])
+  const frameOpacity = useTransform(progress, [0.7, 0.88], [1, 0])
   return (
-    <motion.div style={{ scale: rigScale }} className="relative mx-auto w-[min(640px,82vw)] [perspective:1600px]">
-      {/* base */}
-      <div className="relative mx-auto h-3.5 w-full rounded-b-[10px] rounded-t-[3px] border border-ink/20 bg-panel">
+    <motion.div style={{ scale: rigScale }} className="relative mx-auto w-[min(640px,80vw)]">
+      <div style={{ perspective: 1600 }}>
+        {/* lid, hinged at the base — rotation only happens in phase B, before any scaling, to avoid 3D distortion */}
+        <motion.div style={{ rotateX: lidRotate, transformOrigin: '50% 100%' }}
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-ink/25 bg-panel shadow-[0_40px_90px_-30px_rgba(0,0,0,.6)]">
+          <motion.div style={{ opacity: frameOpacity }} className="absolute inset-0 flex items-center justify-center bg-bg">
+            <span className="font-display text-[length:calc(13px*var(--fs,1))] font-bold text-muted">DI</span>
+          </motion.div>
+          <motion.img style={{ opacity: screenOpacity }} src={src} alt=""
+            className="absolute inset-0 size-full object-cover object-top" loading="eager" decoding="async" />
+        </motion.div>
+      </div>
+      {/* base, flat, no 3D transform on it at all */}
+      <div className="relative mx-auto h-3.5 w-full rounded-b-[10px] rounded-t-[3px] border border-ink/25 bg-panel">
         <div className="absolute left-1/2 top-0 h-1 w-[18%] -translate-x-1/2 rounded-b-md bg-ink/20" />
       </div>
-      {/* lid, hinged at the base */}
-      <motion.div style={{ rotateX: lidRotate, transformOrigin: '50% 100%', transformStyle: 'preserve-3d' }}
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-ink/20 bg-panel shadow-[0_40px_90px_-30px_rgba(0,0,0,.6)]">
-        <motion.div style={{ opacity: frameOpacity }} className="absolute inset-0 flex items-center justify-center bg-bg">
-          <span className="font-display text-[length:calc(13px*var(--fs,1))] font-bold text-muted">DI</span>
-        </motion.div>
-        <motion.img style={{ opacity: screenOpacity }} src={src} alt="" className="absolute inset-0 size-full object-cover object-top" loading="eager" decoding="async" />
-      </motion.div>
     </motion.div>
   )
 }
@@ -184,10 +191,11 @@ export function Hero() {
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, amount: 0.05 })
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const introOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0])
-  const introY = useTransform(scrollYProgress, [0, 0.12], [0, -30])
-  const rigOpacity = useTransform(scrollYProgress, [0.92, 1], [1, 0])
-  const bgOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0])
+  // text is fully gone (opacity 0) well before the lid starts opening at 0.22, so the two never overlap
+  const introOpacity = useTransform(scrollYProgress, [0, 0.14], [1, 0])
+  const introY = useTransform(scrollYProgress, [0, 0.14], [0, -30])
+  const rigOpacity = useTransform(scrollYProgress, [0.9, 1], [1, 0])
+  const bgOpacity = useTransform(scrollYProgress, [0, 0.88], [1, 0])
   return (
     <header ref={ref} id="top" className="relative shrink-0" style={{ height: '320vh' }}>
       <div className="sticky top-0 flex min-h-svh w-full items-center justify-center overflow-hidden">
