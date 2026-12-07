@@ -274,12 +274,25 @@ export function Work() {
   const wins = useWinsAll()
   const area = useRef(null)
   const none = projects.every((p) => wins[p.id].s !== 'open')
+  // A plain mouse wheel only ever fires vertical deltas (deltaY), never horizontal ones — only
+  // trackpads/shift+wheel send deltaX. Without this, the carousel only responds to click-drag or
+  // touch, which is why it felt "stuck" to anyone scrolling with a normal mouse wheel. We forward
+  // vertical wheel motion into horizontal scrollLeft while the pointer is over the carousel, and
+  // only take over once there's somewhere left to scroll (so the page can still scroll normally
+  // once the carousel has reached either end).
+  const onWheel = (e) => {
+    const el = area.current
+    if (!el) return
+    const canScrollRight = e.deltaY > 0 && el.scrollLeft < el.scrollWidth - el.clientWidth - 1
+    const canScrollLeft = e.deltaY < 0 && el.scrollLeft > 1
+    if (canScrollRight || canScrollLeft) { e.preventDefault(); el.scrollLeft += e.deltaY }
+  }
   return (
     <Section id="work">
       <H2>{t('work_h')}</H2>
       <p className="mb-8 max-w-[520px] text-muted">{t('work_p')}</p>
       {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
-      <div ref={area} data-lenis-prevent
+      <div ref={area} data-lenis-prevent onWheel={onWheel}
         className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}
       </div>
