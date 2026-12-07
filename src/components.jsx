@@ -49,11 +49,12 @@ function NavClock() {
   return <button type="button" onClick={() => window.dispatchEvent(new Event('open-widgets'))} aria-label={t('widgets')} className="hidden cursor-pointer text-[length:calc(14px*var(--fs,1))] tabular-nums text-muted transition-colors hover:text-ink sm:block">{time}</button>
 }
 
-/* Aceternity-style floating navbar: hides on scroll down, stays while using its links, with language and theme toggles */
+/* Aceternity-style floating navbar: hides on scroll down, stays while using its links, with language and theme toggles.
+   Stays hidden through the laptop-zoom intro (#top) and only starts appearing once that section has scrolled past. */
 export function FloatingNav() {
   const { scrollY } = useScroll()
   const { lang, setLang, t } = useLang()
-  const [show, setShow] = useState(true)
+  const [show, setShow] = useState(false)
   const theme = useTheme()
   const locked = useRef(false), timer = useRef(0)
   useEffect(() => {
@@ -66,12 +67,15 @@ export function FloatingNav() {
     return () => document.removeEventListener('click', click)
   }, [])
   useMotionValueEvent(scrollY, 'change', (v) => {
+    const hero = document.getElementById('top')
+    const introEnd = hero ? hero.offsetHeight - window.innerHeight * 0.3 : 0
+    if (v < introEnd) { setShow(false); return }
     if (locked.current) {
       setShow(true)
       clearTimeout(timer.current); timer.current = setTimeout(() => { locked.current = false }, 250)
       return
     }
-    setShow(v < 80 || v < (scrollY.getPrevious() ?? 0))
+    setShow(v < introEnd + 80 || v < (scrollY.getPrevious() ?? 0))
   })
   return (
     <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
@@ -150,21 +154,22 @@ const outline = `${btn} obtn splash`
 
 /* ---------- Hero: the laptop opens and we zoom into its screen, which becomes the page ---------- */
 function LaptopRig({ progress, src }) {
-  // 0 -> 0.35: lid opens (closed to upright). 0.3 -> 1: whole rig scales up as if the camera moves into the screen.
-  const lidRotate = useTransform(progress, [0, 0.35], [-90, 0])
-  const screenOpacity = useTransform(progress, [0.2, 0.4], [0, 1])
-  const rigScale = useTransform(progress, [0.3, 1], [1, 9])
-  const rigY = useTransform(progress, [0.3, 1], [0, -10])
-  const frameOpacity = useTransform(progress, [0.75, 0.95], [1, 0])
+  // 0 -> 0.32: lid opens (closed to upright). 0.3 -> 1: whole rig scales up as if the camera moves into the screen,
+  // large enough that the screen's content fully covers the viewport by the end (screen is ~82vw wide at scale 1,
+  // so it needs roughly 1/0.82 ≈ 1.22x just to reach full width — scaling to 11 gives ample overscan at any aspect ratio).
+  const lidRotate = useTransform(progress, [0, 0.32], [-92, 0])
+  const screenOpacity = useTransform(progress, [0.18, 0.36], [0, 1])
+  const rigScale = useTransform(progress, [0.3, 1], [1, 11])
+  const frameOpacity = useTransform(progress, [0.7, 0.9], [1, 0])
   return (
-    <motion.div style={{ scale: rigScale, y: rigY }} className="relative mx-auto w-[min(640px,82vw)] [perspective:1400px]">
+    <motion.div style={{ scale: rigScale }} className="relative mx-auto w-[min(640px,82vw)] [perspective:1600px]">
       {/* base */}
-      <div className="gborder relative mx-auto h-3.5 w-full rounded-b-[10px] rounded-t-[3px]" style={{ '--bc': 'var(--color-line)' }}>
-        <div className="absolute left-1/2 top-0 h-1 w-[18%] -translate-x-1/2 rounded-b-md bg-ink/15" />
+      <div className="relative mx-auto h-3.5 w-full rounded-b-[10px] rounded-t-[3px] border border-ink/20 bg-panel">
+        <div className="absolute left-1/2 top-0 h-1 w-[18%] -translate-x-1/2 rounded-b-md bg-ink/20" />
       </div>
       {/* lid, hinged at the base */}
       <motion.div style={{ rotateX: lidRotate, transformOrigin: '50% 100%', transformStyle: 'preserve-3d' }}
-        className="gborder relative aspect-[16/10] w-full overflow-hidden rounded-[14px] bg-panel">
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-ink/20 bg-panel shadow-[0_40px_90px_-30px_rgba(0,0,0,.6)]">
         <motion.div style={{ opacity: frameOpacity }} className="absolute inset-0 flex items-center justify-center bg-bg">
           <span className="font-display text-[length:calc(13px*var(--fs,1))] font-bold text-muted">DI</span>
         </motion.div>
