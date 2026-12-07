@@ -216,13 +216,16 @@ export function WindowFrame({ id, title, big, max: maxDeg = 6, area, className =
         onPointerMove={(e) => { const r = art.current.getBoundingClientRect(); px.set((e.clientX - r.left) / r.width - 0.5); py.set((e.clientY - r.top) / r.height - 0.5) }}
         onPointerLeave={() => { px.set(0); py.set(0) }}
         style={{ rotateX, rotateY, transformPerspective: 900, zIndex: z, position: 'relative' }}
-        className="gborder group flex h-full flex-col rounded-[22px]">
-        <div className="tbar flex touch-none select-none items-center gap-2 px-4 pb-3 pt-3.5" style={{ cursor: 'grab' }}
+        className="gborder group relative flex h-full flex-col overflow-hidden rounded-[22px]">
+        {/* subtle glare that follows the pointer, reusing the same px/py tracking as the 3D tilt above (no separate cursor system) */}
+        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{ background: useTransform([sx, sy], ([x, y]) => `radial-gradient(420px circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, color-mix(in srgb, var(--color-ink) 7%, transparent), transparent 60%)`) }} />
+        <div className="tbar relative flex touch-none select-none items-center gap-2 px-4 pb-3 pt-3.5" style={{ cursor: 'grab' }}
           onPointerDown={(e) => { setZ(++zTop); dc.start(e) }}>
           <span className="flex gap-2" aria-hidden="true"><i className="size-3 rounded-full bg-[#ff5f57]" /><i className="size-3 rounded-full bg-[#febc2e]" /><i className="size-3 rounded-full bg-[#28c840]" /></span>
           <span className="flex-1 pr-[52px] text-center text-[length:calc(13px*var(--fs,1))] text-muted">{title}</span>
         </div>
-        <div className={`flex flex-1 flex-col ${bodyClass}`}>{typeof children === 'function' ? children({ l1, l2, l3 }) : children}</div>
+        <div className={`relative flex flex-1 flex-col ${bodyClass}`}>{typeof children === 'function' ? children({ l1, l2, l3 }) : children}</div>
       </motion.article>
     </motion.div>
   )
@@ -231,12 +234,13 @@ export function WindowFrame({ id, title, big, max: maxDeg = 6, area, className =
 function WindowCard({ p, area }) {
   const t = useT()
   return (
-    <WindowFrame id={p.id} title={p.title} big={p.big} max={p.big ? 3 : 6} area={area} bodyClass={p.big ? 'p-8 pt-6 md:p-11 md:pt-8' : 'p-8 pt-6'}>
+    <WindowFrame id={p.id} title={p.title} big max={3} area={area}
+      className="w-[min(680px,86vw)] shrink-0 snap-center" bodyClass="p-8 pt-6 md:p-11 md:pt-8">
       {({ l1, l2, l3 }) => (
         <>
           <motion.div style={l1}>
             <div className="mb-2.5 text-[length:calc(15px*var(--fs,1))] font-medium text-muted">{t(p.kind)}</div>
-            <h3 className={`mb-3 font-display font-bold leading-[1.1] ${p.big ? 'text-[clamp(34px,5vw,60px)]' : 'text-[clamp(26px,3.4vw,40px)]'}`}>{p.title}</h3>
+            <h3 className="mb-3 font-display font-bold leading-[1.1] text-[clamp(30px,4.6vw,52px)]">{p.title}</h3>
           </motion.div>
           <motion.p style={l2} className="max-w-[56ch] text-muted">{t(p.text)}</motion.p>
           <motion.ul style={l3} className="my-[22px] flex flex-wrap gap-2">
@@ -262,6 +266,9 @@ const RestoreBar = ({ text, label, onClick }) => (
   </div>
 )
 
+/* Work: a horizontal, scroll-snapping row of project windows instead of a stacked grid —
+   one project at a time, swiped through, so the section reads as a single idea rather than
+   a wall of cards/buttons. The rest of the page stays a normal vertical scroll. */
 export function Work() {
   const t = useT()
   const wins = useWinsAll()
@@ -269,11 +276,12 @@ export function Work() {
   const none = projects.every((p) => wins[p.id].s !== 'open')
   return (
     <Section id="work">
-      <div ref={area}>
-        <H2>{t('work_h')}</H2>
-        <p className="mb-12 max-w-[520px] text-muted">{t('work_p')}</p>
-        {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
-        <div className="grid grid-cols-6 gap-[18px]">{projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}</div>
+      <H2>{t('work_h')}</H2>
+      <p className="mb-8 max-w-[520px] text-muted">{t('work_p')}</p>
+      {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
+      <div ref={area} data-lenis-prevent
+        className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}
       </div>
     </Section>
   )
@@ -342,8 +350,8 @@ export function Stack() {
                 <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 md:grid-cols-5">
                   {items.map((it) => (
                     <li key={it} className="flex justify-center">
-                      <button type="button" {...itemProps(it)} className={`flex w-full max-w-[110px] cursor-pointer flex-col items-center gap-2 rounded-xl p-2 transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
-                        <span className="dtile flex size-16 items-center justify-center rounded-[24%] font-display text-[length:calc(22px*var(--fs,1))] font-bold">{abbr(it)}</span>
+                      <button type="button" {...itemProps(it)} className={`group flex w-full max-w-[110px] cursor-pointer flex-col items-center gap-2 rounded-xl p-2 transition-colors ${sel === it ? 'bg-ink/10' : 'hover:bg-ink/5'}`}>
+                        <span className="dtile flex size-16 items-center justify-center rounded-[24%] font-display text-[length:calc(22px*var(--fs,1))] font-bold transition-transform duration-300 ease-out group-hover:scale-[1.07]">{abbr(it)}</span>
                         <span className="text-center text-[length:calc(13px*var(--fs,1))] leading-tight">{it}</span>
                       </button>
                     </li>
