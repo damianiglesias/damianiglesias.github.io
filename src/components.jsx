@@ -148,53 +148,28 @@ const btn = 'group relative inline-flex cursor-pointer items-center gap-2.5 roun
 const main = `${btn} mbtn splash`
 const outline = `${btn} obtn splash`
 
-/* Decorative keyboard strip — no icon library, just rows of blank keys (based on the Aceternity macbook-scroll keypad, simplified) */
-function KBtn({ w }) {
-  return <div className={`h-5 rounded-[3px] bg-ink/10 ${w || 'w-5'}`} />
-}
-function Keypad() {
-  const rows = [12, 13, 13, 12, 11, 9]
+/* ---------- Hero: the laptop opens and we zoom into its screen, which becomes the page ---------- */
+function LaptopRig({ progress, src }) {
+  // 0 -> 0.35: lid opens (closed to upright). 0.3 -> 1: whole rig scales up as if the camera moves into the screen.
+  const lidRotate = useTransform(progress, [0, 0.35], [-90, 0])
+  const screenOpacity = useTransform(progress, [0.2, 0.4], [0, 1])
+  const rigScale = useTransform(progress, [0.3, 1], [1, 9])
+  const rigY = useTransform(progress, [0.3, 1], [0, -10])
+  const frameOpacity = useTransform(progress, [0.75, 0.95], [1, 0])
   return (
-    <div className="mx-auto flex h-full w-[82%] flex-col justify-center gap-[3px] rounded-[6px] bg-ink/5 p-2">
-      {rows.map((n, i) => (
-        <div key={i} className="flex justify-center gap-[3px]">
-          {Array.from({ length: n }).map((_, j) => <KBtn key={j} />)}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function MacbookScroll({ progress, src }) {
-  // Adapted from Aceternity UI's macbook-scroll (ui.aceternity.com/components/macbook-scroll),
-  // simplified: no @tabler/icons-react keypad, colors mapped to this site's theme tokens.
-  const scale = useTransform(progress, [0, 0.4], [0.9, 1.2])
-  const rotate = useTransform(progress, [0, 0.4], [-24, 0])
-  const screenOpacity = useTransform(progress, [0.22, 0.4], [0, 1])
-  const sceneOpacity = useTransform(progress, [0.75, 1], [1, 0])
-  const sceneScale = useTransform(progress, [0.75, 1], [1, 1.08])
-  return (
-    <motion.div style={{ opacity: sceneOpacity, scale: sceneScale }} className="flex shrink-0 scale-[0.42] flex-col items-center justify-center [perspective:900px] sm:scale-[0.62] md:scale-100">
-      {/* lid */}
-      <div className="relative [perspective:900px]">
-        <div style={{ transform: 'perspective(900px) rotateX(-24deg) translateZ(0px)', transformOrigin: 'bottom', transformStyle: 'preserve-3d' }}
-          className="gborder relative h-[12rem] w-[32rem] rounded-2xl bg-panel p-2">
-          <div className="absolute inset-0 flex items-center justify-center rounded-lg" style={{ boxShadow: '0px 2px 0px 2px var(--color-line) inset' }}>
-            <span className="text-[length:calc(13px*var(--fs,1))] font-display font-bold text-muted">DI</span>
-          </div>
-        </div>
-        <motion.div style={{ scale, rotateX: rotate, transformStyle: 'preserve-3d', transformOrigin: 'top' }}
-          className="gborder absolute inset-0 h-96 w-[32rem] overflow-hidden rounded-2xl bg-panel p-2">
-          <div className="absolute inset-0 rounded-lg bg-bg" />
-          <motion.img style={{ opacity: screenOpacity }} src={src} alt="" className="absolute inset-0 size-full rounded-lg object-cover object-top" loading="eager" decoding="async" />
-        </motion.div>
-      </div>
+    <motion.div style={{ scale: rigScale, y: rigY }} className="relative mx-auto w-[min(640px,82vw)] [perspective:1400px]">
       {/* base */}
-      <div className="gborder relative -z-10 h-[22rem] w-[32rem] overflow-hidden rounded-b-2xl rounded-t-none">
-        <div className="relative h-8 w-full"><div className="absolute inset-x-0 mx-auto h-3 w-[78%] rounded-b bg-ink/10" /></div>
-        <Keypad />
-        <div className="mx-auto my-2 h-28 w-[38%] rounded-xl" style={{ boxShadow: '0px 0px 1px 1px var(--color-line) inset' }} />
+      <div className="gborder relative mx-auto h-3.5 w-full rounded-b-[10px] rounded-t-[3px]" style={{ '--bc': 'var(--color-line)' }}>
+        <div className="absolute left-1/2 top-0 h-1 w-[18%] -translate-x-1/2 rounded-b-md bg-ink/15" />
       </div>
+      {/* lid, hinged at the base */}
+      <motion.div style={{ rotateX: lidRotate, transformOrigin: '50% 100%', transformStyle: 'preserve-3d' }}
+        className="gborder relative aspect-[16/10] w-full overflow-hidden rounded-[14px] bg-panel">
+        <motion.div style={{ opacity: frameOpacity }} className="absolute inset-0 flex items-center justify-center bg-bg">
+          <span className="font-display text-[length:calc(13px*var(--fs,1))] font-bold text-muted">DI</span>
+        </motion.div>
+        <motion.img style={{ opacity: screenOpacity }} src={src} alt="" className="absolute inset-0 size-full object-cover object-top" loading="eager" decoding="async" />
+      </motion.div>
     </motion.div>
   )
 }
@@ -204,27 +179,26 @@ export function Hero() {
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, amount: 0.05 })
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const textOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0])
-  const textY = useTransform(scrollYProgress, [0, 0.15], [0, -40])
+  const introOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0])
+  const introY = useTransform(scrollYProgress, [0, 0.12], [0, -30])
+  const rigOpacity = useTransform(scrollYProgress, [0.92, 1], [1, 0])
+  const bgOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0])
   return (
-    <header ref={ref} id="hero" className="relative flex min-h-[220vh] shrink-0 flex-col items-center overflow-hidden">
-      {seen && <Suspense fallback={null}><ShaderBackground /></Suspense>}
-      <div className="veil pointer-events-none absolute inset-0" />
-      <div className="sticky top-0 flex min-h-svh w-full flex-col items-center justify-center overflow-hidden">
-        <motion.div style={{ opacity: textOpacity, y: textY }} className="relative z-10 mb-4 px-6 text-center">
+    <header ref={ref} id="top" className="relative shrink-0" style={{ height: '320vh' }}>
+      <div className="sticky top-0 flex min-h-svh w-full items-center justify-center overflow-hidden">
+        {seen && <Suspense fallback={null}><ShaderBackground /></Suspense>}
+        <motion.div style={{ opacity: bgOpacity }} className="veil pointer-events-none absolute inset-0" />
+        <motion.div style={{ opacity: introOpacity, y: introY }} className="pointer-events-none absolute top-[14%] z-0 px-6 text-center">
           <div className="mb-4 flex items-center justify-center gap-2.5 text-[length:calc(15px*var(--fs,1))]">
             <span className="relative flex size-2.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-emerald-400" /></span>
             <span className="shiny">{t('status')}</span>
           </div>
-          <h1 className="font-display text-[clamp(32px,6vw,64px)] font-bold leading-[.98] tracking-[-.03em]"><BlurText text="Damian Iglesias" /></h1>
-          <p className="mx-auto my-5 max-w-[480px] text-[length:calc(16px*var(--fs,1))] text-muted">{t('lead')}</p>
-          <div className="flex flex-wrap justify-center gap-3.5">
-            <a href="#work" className={main}><Roll>{t('see')}</Roll></a>
-            <a href="https://github.com/damianiglesias" target="_blank" rel="noopener" className={outline}><Roll>GitHub</Roll></a>
-            <a href={LINKEDIN} target="_blank" rel="noopener" className={outline}><Roll>LinkedIn</Roll></a>
-          </div>
+          <h1 className="font-display text-[clamp(32px,6vw,60px)] font-bold leading-[.98] tracking-[-.03em]"><BlurText text="Damian Iglesias" /></h1>
+          <p className="mx-auto mt-4 max-w-[440px] text-[length:calc(16px*var(--fs,1))] text-muted">{t('lead')}</p>
         </motion.div>
-        <MacbookScroll progress={scrollYProgress} src="./img/home-preview.webp" />
+        <motion.div style={{ opacity: rigOpacity }} className="relative z-10">
+          <LaptopRig progress={scrollYProgress} src="./img/home-preview.webp" />
+        </motion.div>
       </div>
     </header>
   )
