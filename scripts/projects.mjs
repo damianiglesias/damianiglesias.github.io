@@ -16,7 +16,7 @@ export const projects = [
       es: ['Descarga vídeo o audio desde un enlace, con yt-dlp y ffmpeg por debajo.', 'Una cola con progreso en directo de cada descarga.', 'Los metadatos se obtienen antes de descargar, con selección de calidad de audio.', 'Entrada por lotes (varios enlaces a la vez) y pegado automático del portapapeles al enfocar la ventana.', 'Historial de descargas persistente con un botón "Abrir carpeta" en las terminadas.', 'Comprueba actualizaciones de yt-dlp al arrancar.', 'Mensajes de error claros y sin ventana de consola suelta en Windows.'],
     },
     tags: ['Tauri', 'React', 'Rust'],
-    links: [['Download', 'https://github.com/damianiglesias/omniform/releases'], ['GitHub', 'https://github.com/damianiglesias/omniform'], ['Docs', 'https://mintlify.wiki/damianiglesias/omniform']],
+    links: [['GitHub', 'https://github.com/damianiglesias/omniform'], ['Docs', 'https://mintlify.wiki/damianiglesias/omniform']],
   },
   {
     slug: 'pihole', name: 'Pi-hole & Unbound deploy', repo: 'https://github.com/damianiglesias/pihole-ubuntu-deploy', lang: 'Shell',

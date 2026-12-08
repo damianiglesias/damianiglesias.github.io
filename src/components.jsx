@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLang, useT, LINKEDIN } from './i18n.jsx'
-import { ControlCenter, INTRO_DELAY, Ic, ICON, dockTarget, getMotion, play, setTheme, toast, useClock, useFocusTrap, useMotion, useTheme, useWin, useWinsAll, winSet } from './extras.jsx'
+import { ControlCenter, INTRO_DELAY, Ic, ICON, dockTarget, getMotion, play, setTheme, toast, useFocusTrap, useMotion, useTheme, useWin, useWinsAll, winSet } from './extras.jsx'
 import StaticWindow from './StaticWindow.jsx'
 import { toolDesc } from './tools.js'
 
@@ -13,7 +13,7 @@ const EMAIL = 'damian.iglcar@gmail.com'
 const projects = [
   { id: 'omniform', kind: 'k_app', title: 'Omniform', text: 'p_omni',
     tags: ['Tauri', 'React', 'Rust'],
-    links: [['l_page', './omniform/'], ['l_dl', 'https://github.com/damianiglesias/omniform/releases'], ['l_gh', 'https://github.com/damianiglesias/omniform'], ['l_docs', 'https://mintlify.wiki/damianiglesias/omniform']] },
+    links: [['l_page', './omniform/'], ['l_gh', 'https://github.com/damianiglesias/omniform'], ['l_docs', 'https://mintlify.wiki/damianiglesias/omniform']] },
   { id: 'pihole', kind: 'k_auto', title: 'Pi-hole & Unbound deploy', text: 'p_pihole',
     tags: ['Bash', 'Ansible', 'Docker'],
     links: [['l_page', './pihole/'], ['l_gh', 'https://github.com/damianiglesias/pihole-ubuntu-deploy'], ['l_docs', 'https://mintlify.wiki/damianiglesias/pihole-ubuntu-deploy/components/log2ram']] },
@@ -22,6 +22,35 @@ const projects = [
     links: [['l_page', './mchose/'], ['l_gh', 'https://github.com/damianiglesias/mchose-hub-linux']] },
 ]
 
+const projectFilters = ['All', 'React', 'Linux', 'Automation']
+
+function MagneticButton({ children, className = '', ...props }) {
+  const ref = useRef(null)
+  const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const move = (e) => {
+    const r = ref.current?.getBoundingClientRect()
+    if (!r) return
+    setOffset({ x: (e.clientX - (r.left + r.width / 2)) * 0.18, y: (e.clientY - (r.top + r.height / 2)) * 0.18 })
+  }
+  return <a ref={ref} {...props} onPointerMove={move} onPointerLeave={() => setOffset({ x: 0, y: 0 })}
+    style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }}
+    className={`${className} transition-transform duration-200 will-change-transform`}>{children}</a>
+}
+
+export function Stats() {
+  const t = useT()
+  const stats = [['3+', 'stat_projects'], ['6', 'stat_domains'], ['100%', 'stat_open']]
+  return <Section id="stats">
+    <div className="grid gap-4 sm:grid-cols-3">
+      {stats.map(([value, label], i) => <motion.div key={label} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * .08 }}
+        className="rounded-3xl border border-line bg-panel/40 p-6 backdrop-blur-md">
+        <div className="font-display text-[clamp(38px,6vw,64px)] font-bold leading-none">{value}</div>
+        <div className="mt-2 text-muted">{t(label)}</div>
+      </motion.div>)}
+    </div>
+  </Section>
+}
+
 const stack = [['s_prog', 's_prog_d'], ['s_linux', 's_linux_d'], ['s_auto', 's_auto_d'], ['s_net', 's_net_d'], ['s_virt', 's_virt_d'], ['s_sec', 's_sec_d']]
 
 const I = ({ children }) => (
@@ -29,24 +58,19 @@ const I = ({ children }) => (
 )
 const MailIcon = () => <I><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></I>
 
-const Section = ({ id, children }) => (
-  <section id={id} className="py-20 md:py-[110px]"><div className="mx-auto max-w-[1080px] px-6">{children}</div></section>
+const Section = ({ id, children, className = '' }) => (
+  <section id={id} className={`py-20 md:py-[110px] ${className}`}><div className="mx-auto max-w-[1080px] px-6">{children}</div></section>
 )
 const H2 = ({ children }) => (
   <h2 className="mb-3.5 font-display text-[clamp(32px,5vw,52px)] font-bold leading-[1.05] tracking-[-.02em]">{children}</h2>
 )
-
-function NavClock() {
-  const t = useT()
-  const time = useClock()
-  return <button type="button" onClick={() => window.dispatchEvent(new Event('open-widgets'))} aria-label={t('widgets')} className="hidden cursor-pointer text-[length:calc(14px*var(--fs,1))] tabular-nums text-muted transition-colors hover:text-ink sm:block">{time}</button>
-}
 
 /* Aceternity-style floating navbar: hides on scroll down, stays while using its links, with language and theme toggles */
 export function FloatingNav() {
   const { scrollY } = useScroll()
   const { lang, setLang, t } = useLang()
   const [show, setShow] = useState(true)
+  const [activeTab, setActiveTab] = useState('work')
   const theme = useTheme()
   const locked = useRef(false), timer = useRef(0)
   useEffect(() => {
@@ -76,10 +100,11 @@ export function FloatingNav() {
       >
         <a href="#top" className="hidden font-display font-bold md:block">Damian Iglesias</a>
         {[['work', 'nav_work'], ['stack', 'nav_stack'], ['contact', 'nav_contact']].map(([id, k]) => (
-          <a key={id} href={`#${id}`} className="text-muted transition-colors hover:text-ink">{t(k)}</a>
+          <a key={id} href={`#${id}`} onClick={() => setActiveTab(id)} className="relative rounded-full px-2.5 py-1.5 text-muted transition-colors hover:text-ink">
+            {activeTab === id && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-full bg-ink/10" transition={{ type: 'spring', stiffness: 620, damping: 36 }} />}
+            <span className="relative">{t(k)}</span>
+          </a>
         ))}
-        <span className="h-4 w-px bg-line" aria-hidden="true" />
-        <NavClock />
         <ControlCenter />
       </motion.nav>
     </div>
@@ -102,6 +127,49 @@ function BlurText({ text }) {
 
 function Roll({ children }) {
   return <span>{children}</span>
+}
+
+function WordRoll() {
+  const { lang } = useLang()
+  const words = lang === 'es' ? ['sistemas Linux', 'automatización', 'redes', 'apps de escritorio'] : ['Linux systems', 'automation', 'networking', 'desktop apps']
+  const [index, setIndex] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setIndex((i) => (i + 1) % words.length), 1900)
+    return () => clearInterval(id)
+  }, [words.length, lang])
+  const word = words[index]
+  return <div className="mb-10 flex max-w-full flex-wrap items-baseline gap-x-3 gap-y-1 overflow-visible font-display text-[clamp(25px,4.6vw,58px)] font-bold leading-[1.08] tracking-[-.04em]" aria-live="polite">
+    <span className="text-muted">{lang === 'es' ? 'Construyo' : 'I build'}</span>
+    <motion.span layout className="relative inline-flex min-w-0 max-w-full overflow-hidden text-ink" transition={{ layout: { type: 'spring', stiffness: 320, damping: 30 } }}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={word} className="inline-flex max-w-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .12 }}>
+          {[...word].map((letter, i) => <motion.span key={`${word}-${i}`} className="inline-block whitespace-pre" initial={{ y: '105%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '-105%', opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 26, delay: i * .028 }}>{letter}</motion.span>)}
+        </motion.span>
+      </AnimatePresence>
+    </motion.span>
+  </div>
+}
+
+function SearchPill({ value, onChange }) {
+  const [open, setOpen] = useState(false)
+  const input = useRef(null)
+  useEffect(() => { if (open) input.current?.focus() }, [open])
+  return <motion.div layout className="relative flex h-10 items-center overflow-hidden rounded-full bg-panel/80 text-sm" animate={{ width: open ? 320 : 142 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }}>
+    {open ? <div className="flex w-full items-center gap-2 px-3.5"><span className="text-muted" aria-hidden="true">⌕</span><input ref={input} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)} placeholder="Search projects..." aria-label="Search projects" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted" /><kbd className="rounded-md bg-ink/10 px-1.5 py-0.5 text-[11px] text-muted">Esc</kbd></div>
+      : <button type="button" onClick={() => setOpen(true)} className="flex h-10 w-full cursor-pointer items-center px-4 text-ink"><span>Search</span></button>}
+  </motion.div>
+}
+
+function EmailCopy({ copied, onCopy }) {
+  return <motion.div layout className="flex w-full max-w-[520px] items-center gap-2 rounded-[18px] bg-panel px-2.5 py-2.5" transition={{ layout: { type: 'spring', stiffness: 300, damping: 24 } }}>
+    <code className="min-w-0 flex-1 truncate px-2 font-mono text-sm text-muted">{EMAIL}</code>
+    <motion.button type="button" onClick={onCopy} className="inline-flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-xl bg-ink px-3.5 text-sm font-medium text-bg" layout transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        {copied ? <motion.span key="ok" className="inline-flex items-center gap-1.5 text-emerald-500" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }}><I><path d="M5 12.5l4.5 4.5L19 7.5" /></I>Copied</motion.span>
+          : <motion.span key="copy" className="inline-flex items-center gap-1.5" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }}><I><rect x="8.5" y="8.5" width="11" height="11" rx="3" /><path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5" /></I>Copy</motion.span>}
+      </AnimatePresence>
+    </motion.button>
+  </motion.div>
 }
 
 /* Encrypt-style label: scrambles and resolves left to right when the parent button is hovered */
@@ -156,6 +224,7 @@ export function Hero() {
           className="my-7 max-w-[520px] text-[length:calc(19px*var(--fs,1))] text-muted">
           {t('lead')}
         </motion.p>
+        <WordRoll />
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.9 + INTRO_DELAY, duration: 0.8 }} className="flex flex-wrap gap-3.5">
           <a href="#work" className={main}><Roll>{t('see')}</Roll></a>
           <a href="https://github.com/damianiglesias" target="_blank" rel="noopener" className={outline}><Roll>GitHub</Roll></a>
@@ -212,16 +281,10 @@ export function WindowFrame({ id, title, big, max: maxDeg = 6, area, className =
   return (
     <motion.div ref={wrap} animate={ctl} initial={{ opacity: 0, y: 32 }} className={className || (big || wide ? 'col-span-6' : 'col-span-6 md:col-span-3')}>
       <motion.article ref={art}
-        drag dragControls={dc} dragListener={false} dragMomentum={false} dragElastic={0.08} dragConstraints={area}
-        onPointerMove={(e) => { const r = art.current.getBoundingClientRect(); px.set((e.clientX - r.left) / r.width - 0.5); py.set((e.clientY - r.top) / r.height - 0.5) }}
-        onPointerLeave={() => { px.set(0); py.set(0) }}
+
         style={{ rotateX, rotateY, transformPerspective: 900, zIndex: z, position: 'relative' }}
         className="gborder group relative flex h-full flex-col overflow-hidden rounded-[22px]">
-        {/* subtle glare that follows the pointer, reusing the same px/py tracking as the 3D tilt above (no separate cursor system) */}
-        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{ background: useTransform([sx, sy], ([x, y]) => `radial-gradient(420px circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, color-mix(in srgb, var(--color-ink) 7%, transparent), transparent 60%)`) }} />
-        <div className="tbar relative flex touch-none select-none items-center gap-2 px-4 pb-3 pt-3.5" style={{ cursor: 'grab' }}
-          onPointerDown={(e) => { setZ(++zTop); dc.start(e) }}>
+        <div className="tbar relative flex items-center gap-2 px-4 pb-3 pt-3.5">
           <span className="flex gap-2" aria-hidden="true"><i className="size-3 rounded-full bg-[#ff5f57]" /><i className="size-3 rounded-full bg-[#febc2e]" /><i className="size-3 rounded-full bg-[#28c840]" /></span>
           <span className="flex-1 pr-[52px] text-center text-[length:calc(13px*var(--fs,1))] text-muted">{title}</span>
         </div>
@@ -235,7 +298,7 @@ function WindowCard({ p, area }) {
   const t = useT()
   return (
     <WindowFrame id={p.id} title={p.title} big max={3} area={area}
-      className="w-[min(680px,86vw)] shrink-0 snap-center" bodyClass="p-8 pt-6 md:p-11 md:pt-8">
+      className="w-full" bodyClass="p-8 pt-6 md:p-11 md:pt-8">
       {({ l1, l2, l3 }) => (
         <>
           <motion.div style={l1}>
@@ -271,6 +334,8 @@ const RestoreBar = ({ text, label, onClick }) => (
    a wall of cards/buttons. The rest of the page stays a normal vertical scroll. */
 export function Work() {
   const t = useT()
+  const [filter, setFilter] = useState('All')
+  const [search, setSearch] = useState('')
   const wins = useWinsAll()
   const area = useRef(null)
   const none = projects.every((p) => wins[p.id].s !== 'open')
@@ -288,33 +353,22 @@ export function Work() {
   //    The fix is to not nudge by the raw delta at all: each wheel tick instead jumps straight to
   //    the next/previous snap point (one card over) via scrollTo({ behavior: 'smooth' }), which
   //    scroll-snap allows because it's a deliberate jump to a valid snap position.
-  useEffect(() => {
-    const el = area.current
-    if (!el) return
-    let busy = false
-    const onWheel = (e) => {
-      const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 1
-      const atStart = el.scrollLeft <= 1
-      if ((e.deltaY > 0 && atEnd) || (e.deltaY < 0 && atStart)) return // let the page scroll normally past either end
-      e.preventDefault()
-      if (busy) return
-      const card = el.firstElementChild
-      const step = card ? card.getBoundingClientRect().width + 20 : el.clientWidth // card width + gap-5 (20px)
-      busy = true
-      el.scrollBy({ left: e.deltaY > 0 ? step : -step, behavior: 'smooth' })
-      setTimeout(() => { busy = false }, 500)
-    }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [])
   return (
     <Section id="work">
       <H2>{t('work_h')}</H2>
       <p className="mb-8 max-w-[520px] text-muted">{t('work_p')}</p>
+      <div className="mb-8"><SearchPill value={search} onChange={setSearch} /></div>
+      <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label={t('project_filters')}>
+        {projectFilters.map((item) => <button key={item} type="button" onClick={() => setFilter(item)} aria-pressed={filter === item}
+          className={`rounded-full border px-4 py-2 text-sm transition-all ${filter === item ? 'border-ink bg-ink text-bg' : 'border-line text-muted hover:border-ink hover:text-ink'}`}>{item === 'All' ? t('filter_all') : item}</button>)}
+      </div>
       {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
-      <div ref={area} data-lenis-prevent
-        className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}
+      <div ref={area} className="grid gap-5 md:grid-cols-2">
+        {projects.filter((p) => {
+          const matchesFilter = filter === 'All' || p.tags.includes(filter) || (filter === 'Linux' && p.id !== 'omniform') || (filter === 'Automation' && p.id === 'pihole')
+          const q = search.toLowerCase()
+          return matchesFilter && (!q || `${p.title} ${p.tags.join(' ')} ${p.text}`.toLowerCase().includes(q))
+        }).map((p) => <WindowCard key={p.id} p={p} area={area} />)}
       </div>
     </Section>
   )
@@ -423,7 +477,7 @@ export function TerminalSection() {
     <Section id="terminal">
       <H2>{t('term_h')}</H2>
       <p className="mb-12 max-w-[520px] text-muted">{t('term_p')}</p>
-      <div ref={ref} className="min-h-[480px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
+      <div ref={ref} className="min-h-[620px]">{near && <Suspense fallback={null}><TerminalWindow /></Suspense>}</div>
     </Section>
   )
 }
@@ -432,22 +486,39 @@ export function TerminalSection() {
 function MailWindow() {
   const t = useT()
   const [subject, setSubject] = useState(''), [body, setBody] = useState('')
+  const [messageCopied, setMessageCopied] = useState(false), [sending, setSending] = useState(false)
   const href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-  const copyMsg = async () => { try { await navigator.clipboard.writeText(`${subject}\n\n${body}`); toast(t('mail_copied')) } catch {} }
+  const copyMsg = async () => {
+    try { await navigator.clipboard.writeText(`${subject}\n\n${body}`); setMessageCopied(true); setTimeout(() => setMessageCopied(false), 1800) } catch {}
+  }
+  const sendMail = () => {
+    setSending(true)
+    setTimeout(() => { window.location.href = href; setSending(false) }, 260)
+  }
   const row = 'tbar flex items-center gap-3 px-5 py-2.5 text-[length:calc(15px*var(--fs,1))]'
   return (
-    <StaticWindow title={t('mail_title')} className="mt-14 w-full max-w-[680px]">
+    <StaticWindow title={t('mail_title')} className="mt-10 w-full max-w-[580px]">
       <div className="flex flex-col">
         <div className={row}><span className="w-16 shrink-0 text-muted">{t('mail_to')}</span><span className="min-w-0 truncate">{EMAIL}</span></div>
         <label className={`${row} focusline`}><span className="w-16 shrink-0 text-muted">{t('mail_subject')}</span>
           <input value={subject} onChange={(e) => setSubject(e.target.value)} autoComplete="off" className="min-w-0 flex-1 bg-transparent outline-none" /></label>
-        <div className="focusbar"><textarea value={body} onChange={(e) => setBody(e.target.value)} rows={7} placeholder={t('mail_ph')} aria-label={t('mail_ph')}
+        <div className="focusbar"><textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} placeholder={t('mail_ph')} aria-label={t('mail_ph')}
           className="block w-full resize-none bg-transparent px-5 py-3 text-[length:calc(15px*var(--fs,1))] outline-none placeholder:text-muted" /></div>
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-4 pt-1">
-          <span className="text-[length:calc(12px*var(--fs,1))] text-muted">{t('mail_hint')}</span>
+        <div className="mx-5 mb-4 mt-2 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-ink/[.04] p-2.5">
+          <span className="px-2 text-[length:calc(12px*var(--fs,1))] text-muted">{t('mail_hint')}</span>
           <span className="flex gap-2">
-            <button type="button" onClick={copyMsg} className={outline}><Ic d={ICON.copy} className="size-4" /><span>{t('mail_copy')}</span></button>
-            <a href={href} className={main}><Ic d={ICON.mail} className="size-4" /><span>{t('mail_send')}</span></a>
+            <button type="button" onClick={copyMsg} className="relative inline-flex h-10 w-[142px] flex-none items-center justify-center rounded-xl px-3 py-2 text-sm text-muted transition-colors hover:bg-ink/10 hover:text-ink">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {messageCopied ? <motion.span key="message-ok" className="absolute inset-0 inline-flex items-center justify-center gap-2 text-emerald-500" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }}><I><path d="M5 12.5l4.5 4.5L19 7.5" /></I>Copied</motion.span>
+                  : <motion.span key="message-copy" className="absolute inset-0 inline-flex items-center justify-center gap-2" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }}><Ic d={ICON.copy} className="size-4" />{t('mail_copy')}</motion.span>}
+              </AnimatePresence>
+            </button>
+            <button type="button" onClick={sendMail} disabled={sending} className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2 text-sm font-medium text-bg transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-70">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {sending ? <motion.span key="sending" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }}>{t('mail_opening')}</motion.span>
+                  : <motion.span key="send" className="inline-flex items-center gap-2" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }}><Ic d={ICON.mail} className="size-4" />{t('mail_send')}</motion.span>}
+              </AnimatePresence>
+            </button>
           </span>
         </div>
       </div>
@@ -458,14 +529,6 @@ function MailWindow() {
 export function Contact() {
   const t = useT()
   const [copied, setCopied] = useState(false)
-  const [open, setOpen] = useState(false)
-  const menu = useRef(null)
-  useEffect(() => {
-    const click = (e) => { if (menu.current && !menu.current.contains(e.target)) setOpen(false) }
-    const key = (e) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('click', click); document.addEventListener('keydown', key)
-    return () => { document.removeEventListener('click', click); document.removeEventListener('keydown', key) }
-  }, [])
   const copy = async () => {
     let ok = false
     try { await navigator.clipboard.writeText(EMAIL); ok = true } catch {}
@@ -476,45 +539,11 @@ export function Contact() {
     }
     setCopied(ok); setTimeout(() => setCopied(false), 2000)
   }
-  const vcard = () => {
-    const v = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:Damian Iglesias', 'N:Iglesias;Damian;;;', 'TITLE:Systems Administration and Networking Student', `EMAIL;TYPE=INTERNET:${EMAIL}`, 'URL:https://damianiglesias.github.io', 'URL:https://github.com/damianiglesias', `URL:${LINKEDIN}`, 'END:VCARD'].join('\r\n')
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([v], { type: 'text/vcard' })); a.download = 'damian-iglesias.vcf'
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-  }
-  const item = 'flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-3.5 py-[11px] text-left text-[length:calc(15px*var(--fs,1))] font-medium transition-all hover:bg-ink/10 hover:pl-[18px]'
   return (
-    <Section id="contact">
-      <H2>{t('contact_h')}</H2>
-      <p className="mb-8 mt-2.5 inline-block select-all break-words border-b-[3px] border-ink font-display text-[clamp(26px,6vw,64px)] font-bold leading-[1.1] tracking-[-.02em]">{EMAIL}</p>
-      <div className="flex flex-wrap items-center gap-3.5">
-        <a href={`mailto:${EMAIL}`} className={main}><MailIcon /><Roll>{t('send')}</Roll></a>
-        
-          <button type="button" onClick={copy} className={`${outline} ${copied ? 'ok' : ''}`}>
-            {copied ? <I><path d="M5 12l5 5L20 7" /></I> : <I><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></I>}
-            <Scramble text={copied ? t('copied') : t('copy')} />
-          </button>
-        
-        <div ref={menu} className="relative">
-          
-            <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)} className={outline}>
-              <Roll>{t('more')}</Roll>
-              <motion.span animate={{ rotate: open ? 180 : 0 }} className="flex"><I><path d="m6 9 6 6 6-6" /></I></motion.span>
-            </button>
-          
-          <AnimatePresence>
-            {open && (
-              <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.97 }} transition={{ duration: 0.18 }}
-                style={{ transformOrigin: 'top left' }}
-                className="absolute left-0 top-[calc(100%+10px)] z-10 min-w-[230px] rounded-2xl border border-line bg-panel p-2 shadow-[0_24px_60px_-20px_rgba(0,0,0,.65)]">
-                <a className={item} href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}`} target="_blank" rel="noopener" onClick={() => setOpen(false)}><MailIcon />{t('gmail')}</a>
-                <a className={item} href={`https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(EMAIL)}`} target="_blank" rel="noopener" onClick={() => setOpen(false)}><MailIcon />{t('outlook')}</a>
-                <button type="button" className={item} onClick={() => { vcard(); setOpen(false) }}><I><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></I>{t('save')}</button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
+    <Section id="contact" className="py-14 md:py-20">
+      <H2><span className="text-[clamp(30px,4.5vw,48px)]">{t('contact_h')}</span></H2>
+      <p className="mb-6 max-w-[520px] text-muted">{t('contact_p')}</p>
+      <div className="mb-8"><EmailCopy copied={copied} onCopy={copy} /></div>
       <MailWindow />
     </Section>
   )
