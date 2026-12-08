@@ -274,25 +274,45 @@ export function Work() {
   const wins = useWinsAll()
   const area = useRef(null)
   const none = projects.every((p) => wins[p.id].s !== 'open')
-  // A plain mouse wheel only ever fires vertical deltas (deltaY), never horizontal ones — only
-  // trackpads/shift+wheel send deltaX. Without this, the carousel only responds to click-drag or
-  // touch, which is why it felt "stuck" to anyone scrolling with a normal mouse wheel. We forward
-  // vertical wheel motion into horizontal scrollLeft while the pointer is over the carousel, and
-  // only take over once there's somewhere left to scroll (so the page can still scroll normally
-  // once the carousel has reached either end).
-  const onWheel = (e) => {
+  // A plain desktop mouse wheel only ever fires vertical deltas (deltaY), never horizontal ones —
+  // only trackpads/shift+wheel send deltaX. Without translating one into the other, the carousel
+  // only responds to click-drag or touch, which is why it felt "stuck" to anyone using a real mouse.
+  //
+  // Two things had to be fixed together, not separately:
+  // 1) React's onWheel prop attaches listeners as passive by default, which silently makes
+  //    e.preventDefault() a no-op (browser warns, nothing actually stops) — needs a manually
+  //    attached native listener with { passive: false }.
+  // 2) With scroll-snap-type active, nudging scrollLeft by a small wheel delta (e.g. 100px) gets
+  //    rejected by the browser's snap machinery because it doesn't complete a full snap step —
+  //    the browser silently snaps back to the current card, so scrollLeft never visibly moves.
+  //    The fix is to not nudge by the raw delta at all: each wheel tick instead jumps straight to
+  //    the next/previous snap point (one card over) via scrollTo({ behavior: 'smooth' }), which
+  //    scroll-snap allows because it's a deliberate jump to a valid snap position.
+  useEffect(() => {
     const el = area.current
     if (!el) return
-    const canScrollRight = e.deltaY > 0 && el.scrollLeft < el.scrollWidth - el.clientWidth - 1
-    const canScrollLeft = e.deltaY < 0 && el.scrollLeft > 1
-    if (canScrollRight || canScrollLeft) { e.preventDefault(); el.scrollLeft += e.deltaY }
-  }
+    let busy = false
+    const onWheel = (e) => {
+      const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 1
+      const atStart = el.scrollLeft <= 1
+      if ((e.deltaY > 0 && atEnd) || (e.deltaY < 0 && atStart)) return // let the page scroll normally past either end
+      e.preventDefault()
+      if (busy) return
+      const card = el.firstElementChild
+      const step = card ? card.getBoundingClientRect().width + 20 : el.clientWidth // card width + gap-5 (20px)
+      busy = true
+      el.scrollBy({ left: e.deltaY > 0 ? step : -step, behavior: 'smooth' })
+      setTimeout(() => { busy = false }, 500)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
   return (
     <Section id="work">
       <H2>{t('work_h')}</H2>
       <p className="mb-8 max-w-[520px] text-muted">{t('work_p')}</p>
       {none && <RestoreBar text={t('empty')} label={t('restore_all')} onClick={() => projects.forEach((p) => winSet(p.id, 'open', true))} />}
-      <div ref={area} data-lenis-prevent onWheel={onWheel}
+      <div ref={area} data-lenis-prevent
         className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {projects.map((p) => <WindowCard key={p.id} p={p} area={area} />)}
       </div>
