@@ -58,11 +58,15 @@ body { background: var(--color-bg); color: var(--color-ink); font: 400 calc(17px
 
 /* Splash hover: a fill grows from the point where the cursor enters (gradient only: no transforms, no clipping) */
 @property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-.obtn { border: 1px solid var(--btn-line); color: var(--color-ink); background: transparent; transition: background-color .2s, border-color .2s, color .2s; }
-.obtn:hover { border-color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
-.obtn.ok { border-color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 10%, transparent); }
-.mbtn { border: 1px solid var(--color-ink); color: var(--color-bg); background: var(--color-ink); transition: background-color .2s, color .2s; }
-.mbtn:hover { background: transparent; color: var(--color-ink); }
+.obtn { --r: 0px; --x: 50%; --y: 50%; border: 1px solid transparent; color: var(--color-ink);
+  background: radial-gradient(circle at var(--x) var(--y), var(--color-ink) var(--r), transparent calc(var(--r) + 1px)) padding-box, linear-gradient(var(--color-bg), var(--color-bg)) padding-box, var(--bc, var(--btn-line)) border-box;
+  transition: --r .5s ease-out, color .25s .1s; }
+.obtn:hover { --r: 340px; --bc: var(--color-ink); color: var(--color-bg); }
+.obtn.ok { --bc: var(--color-ink); }
+.mbtn { --r: 0px; --x: 50%; --y: 50%; border: 1px solid var(--color-ink); color: var(--color-bg);
+  background: radial-gradient(circle at var(--x) var(--y), var(--color-bg) var(--r), transparent calc(var(--r) + 1px)), var(--color-ink);
+  transition: --r .5s ease-out, color .25s .1s; }
+.mbtn:hover { --r: 340px; color: var(--color-ink); }
 
 .shiny { background: linear-gradient(110deg, var(--color-muted) 35%, var(--color-ink) 50%, var(--color-muted) 65%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 3.2s linear infinite; }
 @keyframes shine { from { background-position: 150%; } to { background-position: -50%; } }

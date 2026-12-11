@@ -155,7 +155,7 @@ export default function TerminalWindow() {
         </div>
         <div className="focusbar">
           <div data-lenis-prevent ref={log} role="log" aria-live="polite" onClick={() => inp.current?.focus({ preventScroll: true })}
-            className="h-[520px] cursor-text overflow-auto overscroll-contain px-4 pb-4 font-mono text-[length:calc(13px*var(--fs,1))] leading-6">
+            className="h-[360px] cursor-text overflow-auto overscroll-contain px-4 pb-4 font-mono text-[length:calc(13px*var(--fs,1))] leading-6">
             {entries.map((e) => e.kind === 'cmd' ? (
               <div key={e.id} className="flex gap-2 text-ink"><span className={e.ok ? 'text-emerald-400' : 'text-red-400'} aria-hidden="true">❯</span><span className="whitespace-pre-wrap break-all">{e.text}</span></div>
             ) : e.kind === 'fetch' ? <Fetch key={e.id} rows={e.rows} /> : <Out key={e.id} lines={e.lines} />)}
