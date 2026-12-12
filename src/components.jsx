@@ -143,7 +143,7 @@ export function Hero() {
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, amount: 0.05 })
   return (
-    <header ref={ref} id="hero" className="relative flex min-h-svh items-center overflow-hidden">
+    <header ref={ref} id="top" className="relative flex min-h-svh items-center overflow-hidden">
       {seen && <Suspense fallback={null}><ShaderBackground /></Suspense>}
       <div className="veil pointer-events-none absolute inset-0" />
       <div className="relative z-10 mx-auto w-full max-w-[1080px] px-6">

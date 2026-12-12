@@ -266,49 +266,6 @@ export function Toast() {
   )
 }
 
-/* ---------- greeting: the first screen of the page, part of the scroll ---------- */
-const HELLOS = ['Hello', 'Hola', 'Bonjour', 'Ciao', 'こんにちは', '안녕하세요', 'Hallo', 'Olá']
-export function Greeting() {
-  const on = useMotion()
-  const ref = useRef(null)
-  const ticks = useRef(0)
-  const visible = useInView(ref)
-  const [i, setI] = useState(0)
-  const [run, setRun] = useState(false)
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const opacity = useTransform(p, [0, 0.75], [1, 0]), y = useTransform(p, [0, 1], [0, -90])
-  const scale = useTransform(p, [0, 1], [1, 0.88])
-  const filter = useTransform(p, (v) => (v < 0.003 ? 'none' : `blur(${(v * 14).toFixed(1)}px)`))
-  // it waits for the page to settle, goes through the list twice, then rests on "Hello" (a click replays it)
-  useEffect(() => {
-    if (!on) return
-    const id = setTimeout(() => setRun(true), 2200)
-    return () => clearTimeout(id)
-  }, [on])
-  useEffect(() => {
-    if (!run || !visible) return
-    const id = setInterval(() => {
-      if (document.hidden) return
-      ticks.current += 1
-      if (ticks.current >= HELLOS.length * 2) { ticks.current = 0; setI(0); setRun(false) } else setI(ticks.current % HELLOS.length)
-    }, 800)
-    return () => clearInterval(id)
-  }, [run, visible])
-  return (
-    <section id="top" ref={ref} aria-hidden="true" onClick={() => { if (on && !run) { ticks.current = 0; setRun(true) } }} className="relative flex min-h-svh items-center justify-center overflow-hidden">
-      <motion.div style={{ opacity, y, scale, filter }} className="flex items-center justify-center">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span key={i} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.2 }}
-            className="font-display text-[clamp(56px,13vw,170px)] font-bold leading-none tracking-[-.04em]">{HELLOS[i]}</motion.span>
-        </AnimatePresence>
-      </motion.div>
-      <motion.span animate={on ? { y: [0, 8, 0] } : {}} transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }} className="absolute bottom-28 text-muted">
-        <Ic d={<path d="m6 9 6 6 6-6" />} className="size-6" />
-      </motion.span>
-    </section>
-  )
-}
-
 /* ---------- focus trap for dialogs: keeps Tab inside, restores focus on close ---------- */
 export function useFocusTrap(open) {
   const ref = useRef(null)
