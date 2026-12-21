@@ -19,22 +19,6 @@ export const projects = [
     links: [['GitHub', 'https://github.com/damianiglesias/omniform'], ['Docs', 'https://mintlify.wiki/damianiglesias/omniform']],
   },
   {
-    slug: 'file-studio', name: 'File Studio', repo: 'https://github.com/damianiglesias/file-studio', lang: 'Rust, TypeScript',
-    title: 'File Studio — local desktop app for PDF, image, Office, audio and video tools',
-    desc: 'File Studio is an open source desktop app built with Tauri, React and Rust to work with PDFs, images, Office documents, audio and video. Everything runs locally.',
-    kind: { en: 'Desktop app', es: 'Aplicación de escritorio' },
-    lead: {
-      en: 'Desktop app for PDFs, images, Office documents, audio and video. Everything is processed on your computer: nothing is uploaded.',
-      es: 'App de escritorio para PDF, imágenes, documentos de Office, audio y vídeo. Todo se procesa en tu ordenador: no se sube nada.',
-    },
-    points: {
-      en: ['PDF tools: merge, split, reorder, rotate, watermark, compress, repair and password-protect (AES-256), among others.', 'Images: convert, compress, resize, rotate and turn them into a PDF.', 'Office documents to PDF, audio and video conversion, and GIF to or from video.', 'Drop a file and only the tools that work with its format are shown.', 'Several files at once come back as a ZIP, and results can be chained into another tool.', 'Built-in Rust engine; LibreOffice, FFmpeg, Poppler or Ghostscript are only needed for some tools.', 'AppImage for Linux and a portable build for Windows (not yet tested on a real Windows machine).'],
-      es: ['Herramientas PDF: unir, dividir, reordenar, girar, marca de agua, comprimir, reparar y proteger con contraseña (AES-256), entre otras.', 'Imágenes: convertir, comprimir, redimensionar, girar y pasarlas a PDF.', 'Documentos de Office a PDF, conversión de audio y vídeo, y de GIF a vídeo o al revés.', 'Al soltar un archivo solo se muestran las herramientas compatibles con su formato.', 'Con varios archivos a la vez obtienes un ZIP, y puedes encadenar una herramienta tras otra.', 'Motor propio en Rust; LibreOffice, FFmpeg, Poppler o Ghostscript solo hacen falta para algunas herramientas.', 'AppImage para Linux y versión portable para Windows (aún sin probar en un Windows real).'],
-    },
-    tags: ['Tauri', 'React', 'Rust'],
-    links: [['Download', 'https://github.com/damianiglesias/file-studio/releases'], ['GitHub', 'https://github.com/damianiglesias/file-studio']],
-  },
-  {
     slug: 'pihole', name: 'Pi-hole & Unbound deploy', repo: 'https://github.com/damianiglesias/pihole-ubuntu-deploy', lang: 'Shell',
     title: 'Pi-hole & Unbound deploy — a private recursive DNS server on Ubuntu Server',
     desc: 'A script that sets up a private, recursive DNS server with Pi-hole and Unbound on Ubuntu Server, including a static IP and security hardening. Bash, Ansible and Docker.',
