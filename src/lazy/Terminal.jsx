@@ -6,9 +6,10 @@ import StaticWindow from '../StaticWindow.jsx'
 
 const V = __VERSIONS__
 const CMDS = ['help', 'about', 'ls', 'cat', 'open', 'projects', 'stack', 'theme', 'lang', 'motion', 'sound', 'email', 'github', 'linkedin', 'fastfetch', 'neofetch', 'whoami', 'uname', 'fortune', 'coffee', 'matrix', 'history', 'clear', 'date', 'echo', 'sudo', 'rm', 'exit']
-const HELP = ['help          list commands', 'about         who is behind this site', 'ls            list sections', 'cat <project>  omniform | pihole | mchose', 'open <x>       home | work | stack | contact', 'projects      list projects', 'stack         list tools', 'theme <x>      dark | light | toggle', 'lang <x>       en | es', 'motion <x>     on | off', 'sound <x>      on | off', 'email         copy the email address', 'github | linkedin', 'fastfetch     system info', 'whoami | uname | fortune | coffee | matrix', 'history | clear | date | echo']
+const HELP = ['help          list commands', 'about         who is behind this site', 'ls            list sections', 'cat <project>  omniform | filestudio | pihole | mchose', 'open <x>       home | work | stack | contact', 'projects      list projects', 'stack         list tools', 'theme <x>      dark | light | toggle', 'lang <x>       en | es', 'motion <x>     on | off', 'sound <x>      on | off', 'email         copy the email address', 'github | linkedin', 'fastfetch     system info', 'whoami | uname | fortune | coffee | matrix', 'history | clear | date | echo']
 const CAT = {
   omniform: ['Omniform', 'Paste a link, pick a format, get the file.', 'stack: Tauri, React, Rust', 'repo:  github.com/damianiglesias/omniform'],
+  filestudio: ['File Studio', 'PDFs, images, Office documents, audio and video, all processed locally.', 'stack: Tauri, React, Rust', 'repo:  github.com/damianiglesias/file-studio'],
   pihole: ['Pi-hole & Unbound deploy', 'One script sets up a private, recursive DNS server on Ubuntu Server.', 'stack: Bash, Ansible, Docker', 'repo:  github.com/damianiglesias/pihole-ubuntu-deploy'],
   mchose: ['MCHOSE Linux Hub', 'GTK4/libadwaita app to configure MCHOSE gaming mice on Linux.', 'stack: Python, GTK4, libadwaita', 'repo:  github.com/damianiglesias/mchose-hub-linux'],
 }
@@ -77,7 +78,7 @@ export default function TerminalWindow() {
       case 'help': out = HELP; break
       case 'about': out = ['Damian Iglesias: systems administration and networking student.', 'I automate infrastructure and build Linux systems from scratch.']; break
       case 'ls': out = ['home/  work/  stack/  terminal/  contact/']; break
-      case 'cat': if (CAT[arg]) out = CAT[arg]; else { out = ['usage: cat <omniform|pihole|mchose>']; good = false } break
+      case 'cat': if (CAT[arg]) out = CAT[arg]; else { out = ['usage: cat <omniform|filestudio|pihole|mchose>']; good = false } break
       case 'open': {
         const valid = ['home', 'work', 'stack', 'contact'].includes(arg)
         if (valid) scrollToId(arg === 'home' ? 'top' : arg); else good = false
