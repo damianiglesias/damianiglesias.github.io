@@ -3,6 +3,22 @@ export const SITE = 'https://damianiglesias.github.io'
 
 export const projects = [
   {
+    slug: 'amnesiaos', name: 'AmnesiaOS', repo: 'https://github.com/damianiglesias/amnesiaOS',
+    title: 'AmnesiaOS — a Linux From Scratch system that boots entirely into RAM',
+    desc: 'AmnesiaOS is a minimal Linux built from scratch (Linux From Scratch) that boots entirely into RAM as an initramfs, so nothing remains on disk after shutdown.',
+    kind: { en: 'Operating system', es: 'Sistema operativo' },
+    lead: {
+      en: 'A minimal Linux built from scratch that boots entirely into RAM. Shut it down and nothing remains on disk.',
+      es: 'Un Linux mínimo construido desde cero que arranca por completo en la RAM. Al apagarlo, no queda nada en el disco.',
+    },
+    points: {
+      en: ['Boots entirely into RAM as an initramfs: nothing persists on disk after shutdown.', 'Built from scratch following Linux From Scratch, on Linux kernel 6.16.1 with a BusyBox userland.', 'DHCP networking with udhcpc.', 'Spanish keyboard layout support through loadkeys.', 'A quiet, silenced boot sequence.', 'Distributed as an ISO in the GitHub releases.'],
+      es: ['Arranca por completo en la RAM como initramfs: no persiste nada en disco al apagar.', 'Construido desde cero siguiendo Linux From Scratch, con el kernel Linux 6.16.1 y un userland BusyBox.', 'Red por DHCP con udhcpc.', 'Soporte del teclado en español mediante loadkeys.', 'Un arranque silencioso, sin ruido en pantalla.', 'Se distribuye como ISO en las releases de GitHub.'],
+    },
+    tags: ['Linux From Scratch', 'Kernel 6.16.1', 'initramfs', 'BusyBox'],
+    links: [['Download ISO', 'https://github.com/damianiglesias/amnesiaOS/releases'], ['GitHub', 'https://github.com/damianiglesias/amnesiaOS'], ['Docs', 'https://mintlify.wiki/damianiglesias/amnesiaOS']],
+  },
+  {
     slug: 'omniform', name: 'Omniform', repo: 'https://github.com/damianiglesias/omniform', lang: 'Rust, TypeScript',
     title: 'Omniform — open source desktop app to download video and audio (Tauri, React, Rust)',
     desc: 'Omniform is an open source desktop app built with Tauri, React and Rust: paste a link, pick a format and download video or audio with a queue and live progress.',
@@ -16,7 +32,23 @@ export const projects = [
       es: ['Descarga vídeo o audio desde un enlace, con yt-dlp y ffmpeg por debajo.', 'Una cola con progreso en directo de cada descarga.', 'Los metadatos se obtienen antes de descargar, con selección de calidad de audio.', 'Entrada por lotes (varios enlaces a la vez) y pegado automático del portapapeles al enfocar la ventana.', 'Historial de descargas persistente con un botón "Abrir carpeta" en las terminadas.', 'Comprueba actualizaciones de yt-dlp al arrancar.', 'Mensajes de error claros y sin ventana de consola suelta en Windows.'],
     },
     tags: ['Tauri', 'React', 'Rust'],
-    links: [['GitHub', 'https://github.com/damianiglesias/omniform'], ['Docs', 'https://mintlify.wiki/damianiglesias/omniform']],
+    links: [['Download', 'https://github.com/damianiglesias/omniform/releases'], ['GitHub', 'https://github.com/damianiglesias/omniform'], ['Docs', 'https://mintlify.wiki/damianiglesias/omniform']],
+  },
+  {
+    slug: 'file-studio', name: 'File Studio', repo: 'https://github.com/damianiglesias/file-studio', lang: 'Rust, TypeScript',
+    title: 'File Studio — local desktop app for PDF, image, Office, audio and video tools',
+    desc: 'File Studio is an open source desktop app built with Tauri, React and Rust to work with PDFs, images, Office documents, audio and video. Everything runs locally.',
+    kind: { en: 'Desktop app', es: 'Aplicación de escritorio' },
+    lead: {
+      en: 'Desktop app for PDFs, images, Office documents, audio and video. Everything is processed on your computer: nothing is uploaded.',
+      es: 'App de escritorio para PDF, imágenes, documentos de Office, audio y vídeo. Todo se procesa en tu ordenador: no se sube nada.',
+    },
+    points: {
+      en: ['PDF tools: merge, split, reorder, rotate, watermark, compress, repair and password-protect (AES-256), among others.', 'Images: convert, compress, resize, rotate and turn them into a PDF.', 'Office documents to PDF, audio and video conversion, and GIF to or from video.', 'Drop a file and only the tools that work with its format are shown.', 'Several files at once come back as a ZIP, and results can be chained into another tool.', 'Built-in Rust engine; LibreOffice, FFmpeg, Poppler or Ghostscript are only needed for some tools.', 'AppImage for Linux and a portable build for Windows (not yet tested on a real Windows machine).'],
+      es: ['Herramientas PDF: unir, dividir, reordenar, girar, marca de agua, comprimir, reparar y proteger con contraseña (AES-256), entre otras.', 'Imágenes: convertir, comprimir, redimensionar, girar y pasarlas a PDF.', 'Documentos de Office a PDF, conversión de audio y vídeo, y de GIF a vídeo o al revés.', 'Al soltar un archivo solo se muestran las herramientas compatibles con su formato.', 'Con varios archivos a la vez obtienes un ZIP, y puedes encadenar una herramienta tras otra.', 'Motor propio en Rust; LibreOffice, FFmpeg, Poppler o Ghostscript solo hacen falta para algunas herramientas.', 'AppImage para Linux y versión portable para Windows (aún sin probar en un Windows real).'],
+    },
+    tags: ['Tauri', 'React', 'Rust'],
+    links: [['Download', 'https://github.com/damianiglesias/file-studio/releases'], ['GitHub', 'https://github.com/damianiglesias/file-studio']],
   },
   {
     slug: 'pihole', name: 'Pi-hole & Unbound deploy', repo: 'https://github.com/damianiglesias/pihole-ubuntu-deploy', lang: 'Shell',

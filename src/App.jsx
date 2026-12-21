@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { LangProvider, useT } from './i18n.jsx'
 import { FloatingNav, Hero, Work, Stack, TerminalSection, Contact, Footer } from './components.jsx'
-import { Dock, ScrollProgress, Toast, useAnalytics, useLenis, useMotion, useShortcuts, useSounds } from './extras.jsx'
+import { Dock, Greeting, ScrollProgress, TextReveal, Toast, useAnalytics, useLenis, useMotion, useShortcuts, useSounds } from './extras.jsx'
 
 const CommandPalette = lazy(() => import('./lazy/Palette.jsx'))
 const Launchpad = lazy(() => import('./lazy/Launchpad.jsx'))
@@ -64,7 +64,9 @@ export default function App() {
         <Skip />
         <ScrollProgress />
         <FloatingNav />
+        <Greeting />
         <Hero />
+        <TextReveal />
         <main id="main">
           <Work />
           <Stack />
